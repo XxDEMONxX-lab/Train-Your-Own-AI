@@ -23,6 +23,10 @@ local function setupPlayer(player: Player)
     player:SetAttribute("AIUltimateInitialized", true)
     player:SetAttribute("AIUltimateReady", false)
     local savedData = PlayerDataService.LoadPlayer(player)
+    if not player.Parent then
+        PlayerDataService.ReleasePlayer(player)
+        return
+    end
     EconomyService.SetupPlayer(player, savedData)
     local plot = PlotService.Claim(player)
     if not plot then
