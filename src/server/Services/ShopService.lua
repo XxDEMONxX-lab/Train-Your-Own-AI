@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
+local PlayerDataService = require(script.Parent:WaitForChild("PlayerDataService"))
 local ShopService = {}
 local remote: RemoteEvent
 local purchased: {[Player]: {[string]: boolean}} = {}
@@ -75,8 +76,22 @@ end
 
 function ShopService.BindPlayer(player: Player, plot)
     purchased[player] = {}
-    player:SetAttribute("ShopPurchasedCount", 0)
-    player:SetAttribute("ShopProductionBonus", 0)
+    local ownedCount = 0
+    local restoredBonus = 0
+    local ownedIds = PlayerDataService.GetOwnedShopItems(player)
+    for _, itemId in ipairs(ownedIds) do
+        local item = getItem(itemId)
+        if item then
+            local itemIndex = table.find(Config.ShopItems, item) or 1
+            purchased[player][itemId] = true
+            ownedCount += 1
+            restoredBonus += item.ProductionBonus
+            buildStructure(plot, item, itemIndex)
+        end
+    end
+    player:SetAttribute("ShopPurchasedCount", ownedCount)
+    player:SetAttribute("ShopProductionBonus", restoredBonus)
+    PlayerDataService.SetOwnedShopItems(player, ownedIds)
     remote.OnServerEvent:Connect(function(who, itemId)
         if who ~= player then return end
         if not AntiCheatService.AllowRemote(who, "ShopPurchase", 4, 5) then return end
@@ -106,6 +121,9 @@ function ShopService.BindPlayer(player: Player, plot)
         end
         cash.Value -= item.Price
         purchased[player][itemId] = true
+        local updatedOwned = PlayerDataService.GetOwnedShopItems(player)
+        table.insert(updatedOwned, itemId)
+        PlayerDataService.SetOwnedShopItems(player, updatedOwned)
         local itemIndex = table.find(Config.ShopItems, item) or 1
         buildStructure(plot, item, itemIndex)
         player:SetAttribute("ShopPurchasedCount", (player:GetAttribute("ShopPurchasedCount") or 0) + 1)
