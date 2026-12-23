@@ -925,9 +925,11 @@ local function updateStats()
     researchTraining.Text = training and ((typeof(trainingPause) == "string" and trainingPause ~= "") and trainingPause or ("TRAINING • " .. tostring(attributeNumber("AITrainingProgress", 0)) .. "%")) or "STANDBY"
     researchModules.Text = tostring(compute)
     workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
-    workerImpactText.Text = "Research +" .. tostring(attributeNumber("ResearcherEfficiency", 0))
-        .. " • Engineering +" .. tostring(attributeNumber("EngineerEfficiency", 0))
-        .. " • Maintenance +" .. tostring(attributeNumber("TechnicianEfficiency", 0))
+    workerImpactText.Text = workers > 0
+        and ("Engineer " .. tostring(roleCounts.Engineer or 0) .. " • Researcher " .. tostring(roleCounts.Researcher or 0)
+            .. " • Technician " .. tostring(roleCounts.Technician or 0) .. " • Security " .. tostring(roleCounts.Security or 0)
+            .. " • Manager " .. tostring(roleCounts.Manager or 0))
+        or "No workers assigned. Hire at the physical hiring station."
     local roleCounts = {}
     for _, role in ipairs(Config.WorkerRoles) do roleCounts[role] = 0 end
     for workerIndex = 1, workers do
@@ -1023,7 +1025,7 @@ local attributeKeys = {
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
     "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
-    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "EngineerEfficiency", "TechnicianEfficiency", "ActiveContract", "ContractProgress", "AITrainingProgress",
+    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ActiveContract", "ContractProgress", "AITrainingProgress",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
