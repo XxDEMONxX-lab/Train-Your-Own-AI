@@ -9,6 +9,7 @@ local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):
 local Service = {}
 local bound: {[Player]: boolean} = {}
 local lastContract: {[Player]: number} = {}
+local remoteConnections: {[Player]: RBXScriptConnection} = {}
 
 local function remoteEvent(): RemoteEvent
     local folder = ReplicatedStorage:FindFirstChild("AIUltimateRemotes")
@@ -97,7 +98,8 @@ function Service.BindPlayer(player: Player, plot)
         remote:FireClient(player, "Saved", player:GetAttribute("ModelName"))
     end
 
-    remote.OnServerEvent:Connect(function(who, rawName)
+    if remoteConnections[player] then remoteConnections[player]:Disconnect() end
+    remoteConnections[player] = remote.OnServerEvent:Connect(function(who, rawName)
         if who ~= player or not bound[player] then return end
         if player:GetAttribute("ModelNameConfirmed") == true then
             remote:FireClient(player, "Error", "Your model name has already been created.")
@@ -200,6 +202,7 @@ end
 function Service.Release(player: Player)
     bound[player] = nil
     lastContract[player] = nil
+    if remoteConnections[player] then remoteConnections[player]:Disconnect(); remoteConnections[player] = nil end
 end
 
 return Service
