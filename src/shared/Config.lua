@@ -21,6 +21,17 @@ local Config = {
     DataCenterUnlockLevel = 10,
     DataCenterProductionMultiplier = 3,
 
+    -- Network progression: one 10-port main router through Stage 3.
+    -- Stages 4 and 5 expand into multi-router racks.
+    NetworkPortsPerRouter = 10,
+    NetworkStages = {
+        { MinGeneration = 1, MaxGeneration = 2, RouterCount = 1 },
+        { MinGeneration = 3, MaxGeneration = 4, RouterCount = 1 },
+        { MinGeneration = 5, MaxGeneration = 6, RouterCount = 1 },
+        { MinGeneration = 7, MaxGeneration = 8, RouterCount = 4 },
+        { MinGeneration = 9, MaxGeneration = 10, RouterCount = 8 },
+    },
+
     MaxAIGeneration = 10,
     GenerationProductionBonus = 0.25,
     SupplyCrateCost = 1200,
