@@ -19,9 +19,14 @@ function EconomyService.SetupPlayer(player: Player, savedData)
     local upgrades = savedData and savedData.UpgradeLevel or 0
     local workers = savedData and savedData.WorkerCount or 0
     local generation = savedData and savedData.AIGeneration or 1
+    local powerLevel = savedData and savedData.PowerLevel or 0
     player:SetAttribute("UpgradeLevel", upgrades)
     player:SetAttribute("WorkerCount", workers)
     player:SetAttribute("AIGeneration", generation)
+    player:SetAttribute("PowerLevel", powerLevel)
+    player:SetAttribute("PowerEfficiency", 1)
+    player:SetAttribute("Heat", Config.BaseHeat)
+    player:SetAttribute("Overheated", false)
     player:SetAttribute("ComputeModules", savedData and savedData.ComputeModules or 0)
     player:SetAttribute("CableSpools", savedData and savedData.CableSpools or 0)
     player:SetAttribute("CoolingUnits", savedData and savedData.CoolingUnits or 0)
@@ -52,7 +57,8 @@ function EconomyService.StartProduction()
                 local cash = EconomyService.GetCash(player)
                 local production = player:GetAttribute("Production")
                 if cash and typeof(production) == "number" then
-                    cash.Value += math.max(0, math.floor(production))
+                    local efficiency = player:GetAttribute("PowerEfficiency") or 1
+                    cash.Value += math.max(0, math.floor(production * math.clamp(efficiency, 0.1, 1)))
                 end
             end
         end
