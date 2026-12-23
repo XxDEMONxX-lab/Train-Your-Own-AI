@@ -62,7 +62,7 @@ local Config = {
     CrateCableSpools = 2,
     CrateCoolingUnits = 2,
     -- Manual assembly supplies delivered by each industrial crate.
-    CrateHardwareParts = 4,
+    CrateHardwareParts = 5,
     CratePatchCables = 4,
     DesertLandCost = 250000,
     DesertArchitectCost = 50000,
