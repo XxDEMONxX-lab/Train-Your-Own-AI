@@ -44,6 +44,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
         cable.ActionText = "CONNECTED"
         cable.ObjectText = "Power + Data Link Online"
     end)
+    local cooling = plot.CoolingPrompt
     -- Reapply saved infrastructure visuals after the plot is claimed.
     if player:GetAttribute("CablesConnected") == true then
         if plot.CableBeam then plot.CableBeam.Enabled = true end
@@ -51,10 +52,8 @@ function InfrastructureService.BindPlayer(player: Player, plot)
         cable.ObjectText = "Power + Data Link Online"
     end
     if player:GetAttribute("CoolingOnline") == true then
-        cooling = plot.CoolingPrompt
         cooling.ActionText = "COOLING ONLINE"
     end
-    local cooling = plot.CoolingPrompt
     cooling.Triggered:Connect(function(who)
         if who ~= player or not AntiCheatService.ValidatePrompt(player, cooling, "InstallCooling", 0.5) then return end
         local count = player:GetAttribute("CoolingUnits") or 0
