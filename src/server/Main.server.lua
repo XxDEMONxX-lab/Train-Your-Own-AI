@@ -13,6 +13,7 @@ local RedeemCodeService = require(script.Parent.Services:WaitForChild("RedeemCod
 local PlayerDataService = require(script.Parent.Services:WaitForChild("PlayerDataService"))
 local EnergyService = require(script.Parent.Services:WaitForChild("EnergyService"))
 local AntiCheatService = require(script.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
+local GameplayExpansionService = require(script.Parent.Services:WaitForChild("GameplayExpansionService"))
 
 AntiCheatService.Init()
 PlotService.Init()
@@ -42,6 +43,7 @@ local function setupPlayer(player: Player)
     InfrastructureService.BindPlayer(player, plot)
     EnergyService.BindPlayer(player, plot)
     TrainingService.BindPlayer(player, plot)
+    GameplayExpansionService.BindPlayer(player, plot)
     ShopService.BindPlayer(player, plot)
     player:SetAttribute("AIUltimateReady", true)
     player.CharacterAdded:Connect(function(character)
@@ -55,6 +57,7 @@ end
 
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
+    GameplayExpansionService.Release(player)
     WorkerService.Release(player)
     ShopService.Release(player)
     PlotService.Release(player)
