@@ -47,7 +47,7 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Codes are validated and rewarded exclusively by the server.
 - Each code can be redeemed once per player; redemption history is stored in the existing player DataStore.
 - The Shop tab includes a mobile-friendly redeem-code panel.
-- Sample active codes: `BUILD2026`, `AIULTIMATE`, and `DATACENTER`.
+- Eight active codes: `BUILD2026`, `AIULTIMATE`, `DATACENTER`, `NEURALBOOST`, `POWERUP`, `WORKFORCE`, `SERVERSTACK`, and `ULTIMATE2026`.
 - Edit rewards in `src/server/Services/RedeemCodeService.lua` to add, change or retire codes.
 
 ## Facility shop
