@@ -107,7 +107,7 @@ These are fictional game tiers and progression labels.
 
 ## Manual assembly, AI evaluation and physical expansion (new gameplay systems)
 - Buy an industrial supply crate to receive manual hardware parts and four patch cables in addition to the existing supplies.
-- Pick up each Neural CPU, Memory Module, AI Accelerator GPU and Power Supply at the parts depot, carry it to the matching physical socket and install it individually.
+- Pick up the Neural CPU, Memory Modules, AI Accelerator GPU, Power Supply and Cooling Fan at the parts depot, carry each to its matching physical socket and install it individually.
 - Route four separate patch cables: CPU power, GPU power, data bus and cooling control. AI generation training is gated until all four hardware components and all four patch links are installed, in addition to the existing power/data cable and cooling requirements.
 - Main circuit breaker trips under sustained overload; reset it at the physical breaker panel after its safety delay. A tripped breaker limits power efficiency to 10%.
 - Run AI benchmarks at the physical test bench after Generation 2 and complete assembly. Results award D, C, B, A or S grades; best scores are saved to a global OrderedDataStore Top Models leaderboard.
