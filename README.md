@@ -34,7 +34,7 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 3. Install compute modules, connect the physical power/data cable and activate liquid cooling.
 4. Train AI from Generation 1 through Generation 10. Each generation adds a 25% production multiplier over the previous generation.
 5. Hire workers to automate the lab and scale production.
-6. Reach Research Level 10 and AI Generation 10 to unlock the ultimate AI data center.
+6. Reach Generation 9 to unlock the physical Stage 5 AI data center; reach Research Level 10 and Generation 10 to activate the Ultimate AI Core production bonus.
 
 ## Five-stage network progression
 - Stages 1-3 use one main router with 10 physical network ports.
@@ -89,14 +89,14 @@ These are fictional game tiers and progression labels.
 - At the cooling station, install a cooling unit to bring liquid cooling online.
 - At the AI Training console, pay the generation research cost and consume a compute module. Training takes 30 seconds.
 - Repeat the supply and training loop until Generation 10.
-- The final data center requires both Research Level 10 and AI Generation 10.
+- Stage 5 opens at AI Generation 9. The final Ultimate AI Core bonus requires both Research Level 10 and AI Generation 10.
 
 ## Implemented systems
 - Four generated player laboratory plots.
 - Server-authoritative cash, passive production, research upgrades and worker hiring.
 - Ten-stage AI training progression and generation-based production bonuses.
 - Supply ordering, inventory attributes, physical cable connection and cooling activation.
-- Final data-center unlock gated behind both maximum research and Gen 10.
+- Stage 5 multi-floor data center unlocks at Gen 9; the final AI Core production bonus is gated behind maximum research and Gen 10.
 - UI Version 4.0 mobile-first management interface with operations telemetry, worker role distribution, inventory, live progression statistics, milestone achievements and adjustable UI scaling.
 - The achievements panel derives unlock status from current server-owned progression attributes; achievements are informational and do not grant unvalidated client-side rewards.
 - The statistics panel displays current progression and production values, not lifetime totals. The settings panel currently provides an adjustable interface scale.
@@ -118,7 +118,7 @@ These are fictional game tiers and progression labels.
 ## Ultimate AI Data Center (Stage 5)
 - Stage 5 is a large, multi-floor computer data center; the endgame is entirely digital AI development, not physical robot construction.
 - The final facility contains 30 server racks across three levels, eight GPU compute clusters, model-storage infrastructure, cooling equipment, power distribution and a central operations control room.
-- The data-center interior activates after AI Generation 10 and Research Level 10 are both reached.
+- The multi-floor data-center interior activates at Stage 5 (AI Generation 9). Reaching AI Generation 10 and Research Level 10 activates the final Ultimate AI Core bonus.
 - AI training runs as a server-authoritative timed process. The mobile Data Center page reports rack availability, GPU clusters, storage, compute load, throughput and live training progress.
 - Server and GPU counts are configuration-driven. These are in-game simulation metrics, not real-world hardware benchmarks.
 
