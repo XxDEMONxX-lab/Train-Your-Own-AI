@@ -9,7 +9,9 @@ local WorkerService = require(script.Parent.Services:WaitForChild("WorkerService
 local InfrastructureService = require(script.Parent.Services:WaitForChild("InfrastructureService"))
 local TrainingService = require(script.Parent.Services:WaitForChild("TrainingService"))
 local ShopService = require(script.Parent.Services:WaitForChild("ShopService"))
+local AntiCheatService = require(script.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 
+AntiCheatService.Init()
 PlotService.Init()
 ShopService.Init()
 EconomyService.StartProduction()
