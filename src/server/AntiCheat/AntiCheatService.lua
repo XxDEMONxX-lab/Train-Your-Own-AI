@@ -142,6 +142,7 @@ local function validatePlayerState(player: Player)
     local snapshot = cashSnapshots[player]
     if not snapshot then
         cashSnapshots[player] = {cash = cash.Value, time = now, production = productionValue}
+        legitimateCashCredits[player] = nil
     else
         local elapsed = math.max(now - snapshot.time, 0)
         local gained = cash.Value - snapshot.cash
