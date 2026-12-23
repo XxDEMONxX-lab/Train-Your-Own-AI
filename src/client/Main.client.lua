@@ -705,7 +705,8 @@ local function updateStats()
     buildBreaker.TextColor3 = tripped and COLORS.Red or COLORS.Green
     buildBenchmark.Text = typeof(grade)=="string" and grade~="" and (grade .. " GRADE • " .. tostring(score) .. " PTS") or "NOT TESTED"
     researchGen.Text = tostring(generation) .. " / 10"
-    researchTraining.Text = training and "TRAINING..." or "STANDBY"
+    local trainingPause = player:GetAttribute("TrainingPausedReason")
+    researchTraining.Text = training and ((typeof(trainingPause) == "string" and trainingPause ~= "") and trainingPause or ("TRAINING • " .. tostring(attributeNumber("AITrainingProgress", 0)) .. "%")) or "STANDBY"
     researchModules.Text = tostring(compute)
     workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
     local roleCounts = {}
@@ -758,7 +759,7 @@ local attributeKeys = {
     "Production", "PowerEfficiency", "AIGeneration", "WorkerCount", "ComputeModules",
     "CableSpools", "CoolingUnits", "NetworkStage", "RouterCount", "TotalRouterPorts",
     "PowerCapacity", "PowerDemand", "Heat", "CablesConnected", "CoolingOnline",
-    "AITraining", "Overheated", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
+    "AITraining", "TrainingPausedReason", "Overheated", "PowerTripped", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
     "HardwareParts", "PatchCables", "Hardware_CPU", "Hardware_RAM", "Hardware_GPU", "Hardware_PSU",
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
