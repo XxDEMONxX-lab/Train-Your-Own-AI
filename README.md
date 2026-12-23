@@ -97,7 +97,10 @@ These are fictional game tiers and progression labels.
 - Ten-stage AI training progression and generation-based production bonuses.
 - Supply ordering, inventory attributes, physical cable connection and cooling activation.
 - Final data-center unlock gated behind both maximum research and Gen 10.
-- UI Version 3.0 management interface showing cash, production, generation, workers, supplies, infrastructure and facility status.
+- UI Version 4.0 mobile-first management interface with operations telemetry, worker role distribution, inventory, live progression statistics, milestone achievements and adjustable UI scaling.
+- The achievements panel derives unlock status from current server-owned progression attributes; achievements are informational and do not grant unvalidated client-side rewards.
+- The statistics panel displays current progression and production values, not lifetime totals. The settings panel currently provides an adjustable interface scale.
+- The UI includes no Research Tree in Version 4.0, as requested.
 - Rojo-compatible project mapping.
 
 ## Project layout
