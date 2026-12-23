@@ -1,8 +1,8 @@
 --!strict
--- Build an AI: Ultimate | Shared configuration
+-- Train Your Own AI | Shared configuration
 
 local Config = {
-    GameName = "Build an AI: Ultimate",
+    GameName = "Train Your Own AI",
     PlotCount = 4,
     PlotSpacing = 115,
 
