@@ -1,0 +1,49 @@
+--!strict
+-- Build an AI: Ultimate | Server entry point
+
+local Players = game:GetService("Players")
+
+local EconomyService = require(script.Parent.Services:WaitForChild("EconomyService"))
+local PlotService = require(script.Parent.Services:WaitForChild("PlotService"))
+local UpgradeService = require(script.Parent.Services:WaitForChild("UpgradeService"))
+
+PlotService.Init()
+EconomyService.StartProduction()
+
+local function setupPlayer(player: Player)
+    if player:GetAttribute("AIUltimateInitialized") then
+        return
+    end
+
+    player:SetAttribute("AIUltimateInitialized", true)
+    EconomyService.SetupPlayer(player)
+
+    local plot = PlotService.Claim(player)
+    if not plot then
+        warn("No free AI laboratory available for " .. player.Name)
+        return
+    end
+
+    UpgradeService.BindPlayer(player, plot)
+
+    player.CharacterAdded:Connect(function(character)
+        PlotService.TeleportToPlot(player, character)
+    end)
+
+    if player.Character then
+        task.spawn(PlotService.TeleportToPlot, player, player.Character)
+    end
+
+    print(player.Name .. " joined Build an AI: Ultimate")
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+Players.PlayerRemoving:Connect(function(player)
+    PlotService.Release(player)
+end)
+
+for _, player in Players:GetPlayers() do
+    task.spawn(setupPlayer, player)
+end
+
+print("Build an AI: Ultimate server initialized.")
