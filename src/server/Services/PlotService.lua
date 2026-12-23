@@ -75,6 +75,31 @@ local function createPlot(index: number)
     makePart(model, "LeftWall", Vector3.new(2, 18, 76), origin + Vector3.new(-38, 9, 0), wall, Enum.Material.Metal)
     makePart(model, "RightWall", Vector3.new(2, 18, 76), origin + Vector3.new(38, 9, 0), wall, Enum.Material.Metal)
 
+    -- V2.0 startup-campus dressing: illuminated floor grid, structural ribs and entry plaza.
+    for gridX = -30, 30, 10 do
+        local line = makePart(model, "FloorGridX", Vector3.new(0.12, 0.08, 68), origin + Vector3.new(gridX, 1.08, 0), Color3.fromRGB(20, 76, 105), Enum.Material.Neon)
+        line.Transparency = 0.48
+    end
+    for gridZ = -30, 30, 10 do
+        local line = makePart(model, "FloorGridZ", Vector3.new(68, 0.08, 0.12), origin + Vector3.new(0, 1.08, gridZ), Color3.fromRGB(20, 76, 105), Enum.Material.Neon)
+        line.Transparency = 0.48
+    end
+    for _, x in ipairs({-34, -17, 0, 17, 34}) do
+        makePart(model, "StructuralPillar", Vector3.new(1.1, 17, 1.1), origin + Vector3.new(x, 9.5, -36), Color3.fromRGB(28, 58, 82), Enum.Material.Metal)
+        makePart(model, "PillarLight", Vector3.new(0.18, 14, 0.18), origin + Vector3.new(x + 0.7, 9.5, -36), Config.Colors.Cyan, Enum.Material.Neon)
+    end
+    makePart(model, "EntranceApron", Vector3.new(30, 0.35, 9), origin + Vector3.new(0, 1.2, 42), Color3.fromRGB(17, 36, 55), Enum.Material.Metal)
+    makePart(model, "EntranceHeader", Vector3.new(30, 1.2, 2), origin + Vector3.new(0, 17, 37), Color3.fromRGB(15, 48, 73), Enum.Material.Metal)
+    local entrySign = makePart(model, "StartupCampusSign", Vector3.new(20, 2.4, 0.5), origin + Vector3.new(0, 15.1, 35.8), Config.Colors.Blue, Enum.Material.Neon)
+    addLabel(entrySign, "NEXUS AI / STARTUP CAMPUS")
+    for _, x in ipairs({-29, 29}) do
+        local lamp = makePart(model, "CampusLight", Vector3.new(1.2, 0.5, 1.2), origin + Vector3.new(x, 16, 28), Config.Colors.Cyan, Enum.Material.Neon)
+        local light = Instance.new("PointLight")
+        light.Color = Config.Colors.Cyan
+        light.Range = 22
+        light.Brightness = 1.1
+        light.Parent = lamp
+    end
     for _, z in ipairs({-28, 28}) do
         makePart(model, "CyanFloorStrip", Vector3.new(68, 0.2, 0.4), origin + Vector3.new(0, 1.12, z), Config.Colors.Cyan, Enum.Material.Neon)
     end
