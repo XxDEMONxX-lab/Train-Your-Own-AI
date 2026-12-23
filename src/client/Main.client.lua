@@ -229,6 +229,11 @@ local buildPower = statCard(buildPage, "ELECTRICAL CAPACITY / DEMAND", "0 / 0", 
 local buildHeat = statCard(buildPage, "FACILITY TEMPERATURE", "8%", COLORS.Green)
 local buildCable = statCard(buildPage, "DATA + POWER LINK", "DISCONNECTED", COLORS.Gold)
 local buildCooling = statCard(buildPage, "COOLING SYSTEM", "OFFLINE", COLORS.Gold)
+local buildHardware = statCard(buildPage, "MANUAL HARDWARE", "0 / 4 INSTALLED", COLORS.Gold)
+local buildPatchLinks = statCard(buildPage, "PATCH CABLE ROUTING", "0 / 4 CONNECTED", COLORS.Cyan)
+local buildBreaker = statCard(buildPage, "MAIN CIRCUIT BREAKER", "ONLINE", COLORS.Green)
+local buildBenchmark = statCard(buildPage, "LATEST AI BENCHMARK", "NOT TESTED", COLORS.Purple)
+local buildConstruction = statCard(buildPage, "DESERT DATA CENTER", "LAND NOT PURCHASED", COLORS.Gold)
 local buildHint = makeCard(buildPage, 92)
 local buildHintTitle = text(buildHint, "INFRASTRUCTURE CONTROL", 11, COLORS.Cyan, true)
 buildHintTitle.Position = UDim2.fromOffset(11, 9)
@@ -654,6 +659,15 @@ local function updateStats()
     local training = player:GetAttribute("AITraining") == true
     local overheated = player:GetAttribute("Overheated") == true
     local unlocked = player:GetAttribute("DataCenterUnlocked") == true
+    local installed = 0
+    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU"}) do if player:GetAttribute(key)==true then installed+=1 end end
+    local patchLinks = attributeNumber("CableLinks",0)
+    local tripped = player:GetAttribute("PowerTripped")==true
+    local grade = player:GetAttribute("LastModelGrade")
+    local score = attributeNumber("LastModelScore",0)
+    local landOwned = player:GetAttribute("DesertLandOwned")==true
+    local built = player:GetAttribute("DesertDataCenterBuilt")==true
+    local construction = player:GetAttribute("ConstructionInProgress")==true
 
     incomeLabel.Text = "+" .. tostring(effectiveProduction) .. " / SEC"
     genValue.Text = tostring(generation) .. " / 10"
@@ -671,6 +685,15 @@ local function updateStats()
     buildCable.TextColor3 = linked and COLORS.Green or COLORS.Gold
     buildCooling.Text = cooled and "ONLINE" or "OFFLINE"
     buildCooling.TextColor3 = cooled and COLORS.Green or COLORS.Gold
+    buildHardware.Text = tostring(installed) .. " / 4 INSTALLED"
+    buildHardware.TextColor3 = installed==4 and COLORS.Green or COLORS.Gold
+    buildPatchLinks.Text = tostring(patchLinks) .. " / 4 CONNECTED"
+    buildPatchLinks.TextColor3 = patchLinks==4 and COLORS.Green or COLORS.Gold
+    buildBreaker.Text = tripped and "TRIPPED • RESET REQUIRED" or "ONLINE"
+    buildBreaker.TextColor3 = tripped and COLORS.Red or COLORS.Green
+    buildBenchmark.Text = typeof(grade)=="string" and (grade .. " GRADE • " .. tostring(score) .. " PTS") or "NOT TESTED"
+    buildConstruction.Text = built and "COMPLETE" or (construction and (tostring(attributeNumber("ConstructionProgress",0)) .. "% BUILT") or (landOwned and (player:GetAttribute("ArchitectHired")==true and (player:GetAttribute("ConstructionCrewHired")==true and "CREW READY" or "ARCHITECT HIRED") or "LAND PURCHASED") or "LAND NOT PURCHASED"))
+    buildConstruction.TextColor3 = built and COLORS.Green or COLORS.Gold
     researchGen.Text = tostring(generation) .. " / 10"
     researchTraining.Text = training and "TRAINING..." or "STANDBY"
     researchModules.Text = tostring(compute)
@@ -710,6 +733,10 @@ local attributeKeys = {
     "CableSpools", "CoolingUnits", "NetworkStage", "RouterCount", "TotalRouterPorts",
     "PowerCapacity", "PowerDemand", "Heat", "CablesConnected", "CoolingOnline",
     "AITraining", "Overheated", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
+    "HardwareParts", "PatchCables", "Hardware_CPU", "Hardware_RAM", "Hardware_GPU", "Hardware_PSU",
+    "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
+    "HardwareReady", "PowerTripped", "LastModelScore", "LastModelGrade", "DesertLandOwned",
+    "ArchitectHired", "ConstructionCrewHired", "ConstructionInProgress", "ConstructionProgress", "DesertDataCenterBuilt",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
