@@ -1,5 +1,5 @@
 --!strict
--- Build an AI: Ultimate | Server entry point
+-- Train Your Own AI | Server entry point
 
 local Players = game:GetService("Players")
 local EconomyService = require(script.Parent.Services:WaitForChild("EconomyService"))
@@ -56,7 +56,7 @@ local function setupPlayer(player: Player)
     if player.Character then
         task.spawn(PlotService.TeleportToPlot, player, player.Character)
     end
-    print(player.Name .. " joined Build an AI: Ultimate")
+    print(player.Name .. " joined Train Your Own AI")
 end
 
 Players.PlayerAdded:Connect(setupPlayer)
@@ -71,4 +71,4 @@ end)
 for _, player in ipairs(Players:GetPlayers()) do
     task.spawn(setupPlayer, player)
 end
-print("Build an AI: Ultimate server initialized.")
+print("Train Your Own AI server initialized.")
