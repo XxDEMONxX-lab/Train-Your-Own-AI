@@ -32,6 +32,13 @@ local Config = {
         { MinGeneration = 9, MaxGeneration = 10, RouterCount = 8 },
     },
 
+    ShopItems = {
+        { Id = "server_hall", Name = "Mega Server Hall", Description = "A large server building that boosts production.", Price = 12000, MinGeneration = 3, MinStage = 2, ProductionBonus = 35, Size = Vector3.new(22, 18, 18), Color = Color3.fromRGB(25, 70, 105) },
+        { Id = "cooling_tower", Name = "Quantum Cooling Tower", Description = "Industrial cooling tower for advanced AI hardware.", Price = 35000, MinGeneration = 5, MinStage = 3, ProductionBonus = 90, Size = Vector3.new(16, 26, 16), Color = Color3.fromRGB(20, 120, 145) },
+        { Id = "network_campus", Name = "Network Campus", Description = "A major facility for the multi-router network.", Price = 90000, MinGeneration = 7, MinStage = 4, ProductionBonus = 220, Size = Vector3.new(30, 22, 24), Color = Color3.fromRGB(45, 55, 125) },
+        { Id = "mega_datacenter", Name = "Mega Data Center", Description = "A massive endgame computing complex.", Price = 250000, MinGeneration = 9, MinStage = 5, ProductionBonus = 600, Size = Vector3.new(38, 30, 30), Color = Color3.fromRGB(80, 45, 135) },
+    },
+
     MaxAIGeneration = 10,
     GenerationProductionBonus = 0.25,
     SupplyCrateCost = 1200,
