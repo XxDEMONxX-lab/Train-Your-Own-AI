@@ -111,7 +111,8 @@ local function isFiniteNumber(value: any): boolean
 end
 
 local function validatePlayerState(player: Player)
-    if not player.Parent or isExempt(player) then return end
+    -- DataStore loading and service binding can take time; do not audit partial state.
+    if not player.Parent or isExempt(player) or player:GetAttribute("AIUltimateReady") ~= true then return end
 
     local cash = player:FindFirstChild("leaderstats")
     cash = cash and cash:FindFirstChild("Cash")
