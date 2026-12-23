@@ -295,7 +295,7 @@ function Expansion.BindPlayer(player: Player, plot)
         if score>best then
             player:SetAttribute("BestModelScore",score)
             task.spawn(function()
-                local ok,err=pcall(function() BestScores:SetAsync(tostring(player.UserId),score) end)
+                local ok,err=pcall(function() BestScores:UpdateAsync(tostring(player.UserId),function(current) return math.max(tonumber(current) or 0,score) end) end)
                 if not ok then warn("[TopModels] Score save failed: "..tostring(err)) end
             end)
         end
@@ -304,7 +304,7 @@ function Expansion.BindPlayer(player: Player, plot)
 
     local rows=createLeaderboard(model,origin)
     local savedBest=player:GetAttribute("BestModelScore") or 0
-    if savedBest>0 then task.spawn(function() pcall(function() BestScores:SetAsync(tostring(player.UserId),savedBest) end) end) end
+    if savedBest>0 then task.spawn(function() pcall(function() BestScores:UpdateAsync(tostring(player.UserId),function(current) return math.max(tonumber(current) or 0,savedBest) end) end) end) end
     task.spawn(function()
         while player.Parent and bound[player] do
             refreshLeaderboard(rows); task.wait(60)
