@@ -29,7 +29,7 @@ local function label(parent: Instance, name: string, value: string, y: number, h
     return item
 end
 local panel = Instance.new("Frame")
-panel.Name = "Dashboard"; panel.Position = UDim2.fromOffset(12, 12); panel.Size = UDim2.fromOffset(286, 230)
+panel.Name = "Dashboard"; panel.Position = UDim2.fromOffset(12, 12); panel.Size = UDim2.fromOffset(286, 250)
 panel.BackgroundColor3 = Config.Colors.Panel; panel.BackgroundTransparency = 0.05; panel.BorderSizePixel = 0; panel.Parent = gui
 corner(panel, 15)
 local stroke = Instance.new("UIStroke"); stroke.Color = Config.Colors.Cyan; stroke.Transparency = 0.3; stroke.Parent = panel
