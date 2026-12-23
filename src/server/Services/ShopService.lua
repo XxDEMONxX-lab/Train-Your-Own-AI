@@ -20,7 +20,7 @@ local function buildStructure(plot, item, itemIndex: number)
     local model = Instance.new("Model")
     model.Name = "Purchased_" .. item.Id
     model.Parent = plot.Model
-    local basePosition = plot.Origin + Vector3.new(-24 + ((itemIndex - 1) % 2) * 48, item.Size.Y / 2 + 1, 27 - math.floor((itemIndex - 1) / 2) * 24)
+    local basePosition = plot.Origin + Vector3.new(-20 + ((itemIndex - 1) % 2) * 37, item.Size.Y / 2 + 1, 24 - math.floor((itemIndex - 1) / 2) * 26)
     local body = Instance.new("Part")
     body.Name = item.Name:gsub(" ", "") .. "Structure"
     body.Size = item.Size
