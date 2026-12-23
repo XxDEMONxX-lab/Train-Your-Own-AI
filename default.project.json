@@ -1,5 +1,5 @@
 {
-  "name": "BuildAnAIUltimate",
+  "name": "TrainYourOwnAI",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
