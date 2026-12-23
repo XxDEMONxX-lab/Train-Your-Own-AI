@@ -10,7 +10,7 @@ local saving: {[Player]: boolean} = {}
 local started = false
 
 local DEFAULT = {
-    Cash = 500, UpgradeLevel = 0, WorkerCount = 0, AIGeneration = 1,
+    Cash = 500, UpgradeLevel = 0, WorkerCount = 0, AIGeneration = 1, PowerLevel = 0,
     ComputeModules = 0, CableSpools = 0, CoolingUnits = 0,
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
     ShopPurchased = {},
@@ -26,6 +26,7 @@ local function normalize(raw: any)
     result.UpgradeLevel = boundedInteger(raw.UpgradeLevel, 0, 0, 10)
     result.WorkerCount = boundedInteger(raw.WorkerCount, 0, 0, 12)
     result.AIGeneration = boundedInteger(raw.AIGeneration, 1, 1, 10)
+    result.PowerLevel = boundedInteger(raw.PowerLevel, 0, 0, 5)
     result.ComputeModules = boundedInteger(raw.ComputeModules, 0, 0, 100000)
     result.CableSpools = boundedInteger(raw.CableSpools, 0, 0, 100000)
     result.CoolingUnits = boundedInteger(raw.CoolingUnits, 0, 0, 100000)
@@ -82,6 +83,7 @@ function DataService.SavePlayer(player: Player): boolean
         UpgradeLevel = player:GetAttribute("UpgradeLevel") or data.UpgradeLevel,
         WorkerCount = player:GetAttribute("WorkerCount") or data.WorkerCount,
         AIGeneration = player:GetAttribute("AIGeneration") or data.AIGeneration,
+        PowerLevel = player:GetAttribute("PowerLevel") or data.PowerLevel,
         ComputeModules = player:GetAttribute("ComputeModules") or data.ComputeModules,
         CableSpools = player:GetAttribute("CableSpools") or data.CableSpools,
         CoolingUnits = player:GetAttribute("CoolingUnits") or data.CoolingUnits,
