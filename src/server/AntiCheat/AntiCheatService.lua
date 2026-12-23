@@ -10,6 +10,7 @@ local remoteWindows: {[Player]: {[string]: {startedAt: number, count: number}}} 
 local strikes: {[Player]: {points: number, lastDecay: number, movementHits: number, noclipHits: number, airborneSince: number?, kicked: boolean}} = {}
 local lastPositions: {[Player]: {position: Vector3, time: number, graceUntil: number}} = {}
 local exempt: {[number]: boolean} = {}
+local cashSnapshots: {[Player]: {cash: number, time: number, production: number}} = {}
 
 local function isExempt(player: Player): boolean
     return exempt[player.UserId] == true
@@ -50,12 +51,20 @@ function AntiCheatService.ValidatePrompt(player: Player, prompt: ProximityPrompt
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local target = prompt.Parent
-    if not root or not root:IsA("BasePart") or not target or not target:IsA("BasePart") then
+    local targetPosition: Vector3? = nil
+    if target and target:IsA("BasePart") then
+        targetPosition = target.Position
+    elseif target and target:IsA("Attachment") then
+        targetPosition = target.WorldPosition
+    elseif target and target:IsA("Model") then
+        targetPosition = target:GetPivot().Position
+    end
+    if not root or not root:IsA("BasePart") or not targetPosition then
         return false
     end
 
     local allowedDistance = prompt.MaxActivationDistance + 7
-    if (root.Position - target.Position).Magnitude > allowedDistance then
+    if (root.Position - targetPosition).Magnitude > allowedDistance then
         local count = (promptViolations[player] or 0) + 1
         promptViolations[player] = count
         if count >= 3 then
@@ -113,6 +122,31 @@ local function validatePlayerState(player: Player)
     if cash.Value < 0 or cash.Value > 2000000000 then
         AntiCheatService.Flag(player, "Cash value outside permitted bounds", 3)
         return
+    end
+
+    -- Detect impossible positive cash gains using the server's production rate.
+    -- Spending is always accepted and becomes the next trusted baseline.
+    local now = os.clock()
+    local productionValue = player:GetAttribute("Production")
+    if not isFiniteNumber(productionValue) or productionValue < 0 then
+        AntiCheatService.Flag(player, "Invalid production rate during economy audit", 3)
+        return
+    end
+    local snapshot = cashSnapshots[player]
+    if not snapshot then
+        cashSnapshots[player] = {cash = cash.Value, time = now, production = productionValue}
+    else
+        local elapsed = math.max(now - snapshot.time, 0)
+        local gained = cash.Value - snapshot.cash
+        local allowedGain = math.max(snapshot.production, productionValue) * elapsed + 30
+        if gained > allowedGain then
+            AntiCheatService.Flag(player, string.format(
+                "Impossible cash gain: +%d in %.2fs (allowed %.1f)",
+                gained, elapsed, allowedGain
+            ), 3)
+            return
+        end
+        cashSnapshots[player] = {cash = cash.Value, time = now, production = productionValue}
     end
 
     local generation = player:GetAttribute("AIGeneration")
@@ -213,11 +247,33 @@ function AntiCheatService.Init()
     for _, userId in ipairs(Config.AntiCheatExemptUserIds or {}) do
         if typeof(userId) == "number" then exempt[userId] = true end
     end
+
+    -- Honeypot: no legitimate client script should ever fire this event.
+    local replicatedStorage = game:GetService("ReplicatedStorage")
+    local remoteFolder = replicatedStorage:FindFirstChild("AIUltimateRemotes")
+    if not remoteFolder then
+        remoteFolder = Instance.new("Folder")
+        remoteFolder.Name = "AIUltimateRemotes"
+        remoteFolder.Parent = replicatedStorage
+    end
+    local honeypot = remoteFolder:FindFirstChild("ClaimPremiumReward")
+    if not honeypot then
+        honeypot = Instance.new("RemoteEvent")
+        honeypot.Name = "ClaimPremiumReward"
+        honeypot.Parent = remoteFolder
+    end
+    if honeypot:IsA("RemoteEvent") then
+        honeypot.OnServerEvent:Connect(function(player)
+            AntiCheatService.Flag(player, "Triggered unused security honeypot remote", 5)
+        end)
+    end
+
     Players.PlayerAdded:Connect(watchPlayer)
     Players.PlayerRemoving:Connect(function(player)
         remoteWindows[player] = nil
         promptViolations[player] = nil
         promptCooldowns[player] = nil
+        cashSnapshots[player] = nil
         strikes[player] = nil
         lastPositions[player] = nil
     end)
