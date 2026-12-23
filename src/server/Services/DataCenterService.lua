@@ -44,7 +44,7 @@ local function setFacilityVisible(folder: Instance, visible: boolean)
         if item:IsA("BasePart") then
             item.Transparency = visible and (item:GetAttribute("GlowPanel") and 0.08 or 0) or 1
             item.CanCollide = visible and item:GetAttribute("WalkSurface") == true
-        elseif item:IsA("BillboardGui") then
+        elseif item:IsA("BillboardGui") or item:IsA("SurfaceGui") then
             item.Enabled = visible
         end
     end
