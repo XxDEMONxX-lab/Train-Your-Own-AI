@@ -16,6 +16,11 @@ local CODES = {
     BUILD2026 = {Cash = 2500},
     AIULTIMATE = {Cash = 5000, ComputeModules = 5, CableSpools = 3, CoolingUnits = 3},
     DATACENTER = {Cash = 10000, ComputeModules = 10},
+    NEURALBOOST = {Cash = 3500, ComputeModules = 2},
+    POWERUP = {Cash = 4000, CoolingUnits = 4},
+    WORKFORCE = {Cash = 6000, ComputeModules = 5, CableSpools = 2},
+    SERVERSTACK = {Cash = 8000, ComputeModules = 8, CableSpools = 4, CoolingUnits = 4},
+    ULTIMATE2026 = {Cash = 15000, ComputeModules = 12, CableSpools = 8, CoolingUnits = 8},
 }
 
 local function send(player: Player, message: string, success: boolean)
