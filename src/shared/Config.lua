@@ -39,6 +39,9 @@ local Config = {
         { Id = "mega_datacenter", Name = "Mega Data Center", Description = "A massive endgame computing complex.", Price = 250000, MinGeneration = 9, MinStage = 5, ProductionBonus = 600, Size = Vector3.new(38, 30, 30), Color = Color3.fromRGB(80, 45, 135) },
     },
 
+    -- Add trusted developer Roblox UserIds here to exempt them from automatic enforcement.
+    AntiCheatExemptUserIds = {},
+
     MaxAIGeneration = 10,
     GenerationProductionBonus = 0.25,
     SupplyCrateCost = 1200,
