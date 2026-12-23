@@ -13,7 +13,7 @@ local DEFAULT = {
     Cash = 500, UpgradeLevel = 0, WorkerCount = 0, AIGeneration = 1, PowerLevel = 0,
     ComputeModules = 0, CableSpools = 0, CoolingUnits = 0,
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
-    ShopPurchased = {},
+    ShopPurchased = {}, RedeemedCodes = {},
 }
 local function boundedInteger(value: any, fallback: number, minimum: number, maximum: number): number
     if typeof(value) ~= "number" or value ~= value or value % 1 ~= 0 then return fallback end
@@ -22,6 +22,7 @@ end
 local function normalize(raw: any)
     local result = table.clone(DEFAULT)
     result.ShopPurchased = {}
+    result.RedeemedCodes = {}
     if typeof(raw) ~= "table" then return result end
     result.Cash = boundedInteger(raw.Cash, DEFAULT.Cash, 0, 2000000000)
     result.UpgradeLevel = boundedInteger(raw.UpgradeLevel, 0, 0, 10)
@@ -45,6 +46,15 @@ local function normalize(raw: any)
             end
         end
     end
+    if typeof(raw.RedeemedCodes) == "table" then
+        local seenCodes = {}
+        for _, code in ipairs(raw.RedeemedCodes) do
+            if typeof(code) == "string" and #code <= 32 and not seenCodes[code] then
+                table.insert(result.RedeemedCodes, code)
+                seenCodes[code] = true
+            end
+        end
+    end
     return result
 end
 function DataService.LoadPlayer(player: Player)
@@ -54,6 +64,8 @@ function DataService.LoadPlayer(player: Player)
     if not ok then
         warn("[PlayerData] Load failed for " .. player.Name .. ": " .. tostring(raw))
         cache[player] = table.clone(DEFAULT)
+        cache[player].ShopPurchased = {}
+        cache[player].RedeemedCodes = {}
         loadSucceeded[player] = false
     else
         cache[player] = normalize(raw)
@@ -68,6 +80,14 @@ end
 function DataService.SetOwnedShopItems(player: Player, ids: {string})
     local data = cache[player]
     if data then data.ShopPurchased = table.clone(ids) end
+end
+function DataService.GetRedeemedCodes(player: Player): {string}
+    local data = cache[player]
+    return data and table.clone(data.RedeemedCodes) or {}
+end
+function DataService.SetRedeemedCodes(player: Player, codes: {string})
+    local data = cache[player]
+    if data then data.RedeemedCodes = table.clone(codes) end
 end
 function DataService.SavePlayer(player: Player): boolean
     if not player.Parent or loadSucceeded[player] ~= true then return false end
@@ -92,6 +112,7 @@ function DataService.SavePlayer(player: Player): boolean
         CoolingOnline = player:GetAttribute("CoolingOnline") == true,
         DataCenterUnlocked = player:GetAttribute("DataCenterUnlocked") == true,
         ShopPurchased = table.clone(data.ShopPurchased),
+        RedeemedCodes = table.clone(data.RedeemedCodes),
     }
     local ok, err = pcall(function()
         DataStore:UpdateAsync("player_" .. player.UserId, function()
