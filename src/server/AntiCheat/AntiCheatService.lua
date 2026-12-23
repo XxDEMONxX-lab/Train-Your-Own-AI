@@ -37,6 +37,45 @@ function AntiCheatService.Flag(player: Player, reason: string, points: number?)
 end
 
 -- Token-bucket-style window limiter for client-triggered remotes.
+local promptViolations: {[Player]: number} = {}
+local promptCooldowns: {[Player]: {[string]: number}} = {}
+
+function AntiCheatService.ValidatePrompt(player: Player, prompt: ProximityPrompt, actionKey: string, cooldown: number?): boolean
+    if isExempt(player) then return true end
+    if not player.Parent or typeof(actionKey) ~= "string" or #actionKey > 48
+        or not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled then
+        return false
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local target = prompt.Parent
+    if not root or not root:IsA("BasePart") or not target or not target:IsA("BasePart") then
+        return false
+    end
+
+    local allowedDistance = prompt.MaxActivationDistance + 7
+    if (root.Position - target.Position).Magnitude > allowedDistance then
+        local count = (promptViolations[player] or 0) + 1
+        promptViolations[player] = count
+        if count >= 3 then
+            AntiCheatService.Flag(player, "Repeated out-of-range proximity interaction: " .. actionKey, 2)
+        end
+        return false
+    end
+
+    promptViolations[player] = math.max(0, (promptViolations[player] or 0) - 1)
+    local now = os.clock()
+    promptCooldowns[player] = promptCooldowns[player] or {}
+    local previous = promptCooldowns[player][actionKey] or 0
+    local required = cooldown or 0.35
+    if now - previous < required then
+        return false
+    end
+    promptCooldowns[player][actionKey] = now
+    return true
+end
+
 function AntiCheatService.AllowRemote(player: Player, key: string, limit: number, windowSeconds: number): boolean
     if isExempt(player) then return true end
     if typeof(key) ~= "string" or #key > 48 then
@@ -177,6 +216,8 @@ function AntiCheatService.Init()
     Players.PlayerAdded:Connect(watchPlayer)
     Players.PlayerRemoving:Connect(function(player)
         remoteWindows[player] = nil
+        promptViolations[player] = nil
+        promptCooldowns[player] = nil
         strikes[player] = nil
         lastPositions[player] = nil
     end)
