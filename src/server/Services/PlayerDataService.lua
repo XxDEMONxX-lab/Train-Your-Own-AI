@@ -15,6 +15,7 @@ local DEFAULT = {
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
     ShopPurchased = {}, RedeemedCodes = {},
     HardwareParts = 0, PatchCables = 0,
+    ModelName = "BestAI", ModelQuality = 0, DatasetSize = 100, DatasetQuality = 50, ServerHealth = 100,
     Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false, Hardware_FAN = false,
     Cable_CPU_POWER = false, Cable_GPU_POWER = false, Cable_DATA_LINK = false, Cable_COOLING_LINK = false,
 }
@@ -34,6 +35,11 @@ local function normalize(raw: any)
     result.PowerLevel = boundedInteger(raw.PowerLevel, 0, 0, 5)
     result.HardwareParts = boundedInteger(raw.HardwareParts, 0, 0, 100000)
     result.PatchCables = boundedInteger(raw.PatchCables, 0, 0, 100000)
+    result.ModelName = typeof(raw.ModelName) == "string" and string.sub(raw.ModelName, 1, 20) or "BestAI"
+    result.ModelQuality = boundedInteger(raw.ModelQuality, 0, 0, 100)
+    result.DatasetSize = boundedInteger(raw.DatasetSize, 100, 0, 100000000)
+    result.DatasetQuality = boundedInteger(raw.DatasetQuality, 50, 0, 100)
+    result.ServerHealth = boundedInteger(raw.ServerHealth, 100, 0, 100)
     result.BestModelScore = boundedInteger(raw.BestModelScore, 0, 0, 1000)
     result.LastModelScore = boundedInteger(raw.LastModelScore, 0, 0, 1000)
     result.LastModelGrade = (raw.LastModelGrade == "D" or raw.LastModelGrade == "C" or raw.LastModelGrade == "B" or raw.LastModelGrade == "A" or raw.LastModelGrade == "S") and raw.LastModelGrade or ""
@@ -113,7 +119,12 @@ function DataService.SavePlayer(player: Player): boolean
     local stats = player:FindFirstChild("leaderstats")
     local cash = stats and stats:FindFirstChild("Cash")
     local snapshot = {
-        SchemaVersion = 3,
+        SchemaVersion = 4,
+        ModelName = player:GetAttribute("ModelName") or "BestAI",
+        ModelQuality = player:GetAttribute("ModelQuality") or 0,
+        DatasetSize = player:GetAttribute("DatasetSize") or 100,
+        DatasetQuality = player:GetAttribute("DatasetQuality") or 50,
+        ServerHealth = player:GetAttribute("ServerHealth") or 100,
         Cash = cash and cash:IsA("IntValue") and cash.Value or data.Cash,
         UpgradeLevel = player:GetAttribute("UpgradeLevel") or data.UpgradeLevel,
         WorkerCount = player:GetAttribute("WorkerCount") or data.WorkerCount,
