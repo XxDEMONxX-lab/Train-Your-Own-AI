@@ -9,17 +9,20 @@ local WorkerService = require(script.Parent.Services:WaitForChild("WorkerService
 local InfrastructureService = require(script.Parent.Services:WaitForChild("InfrastructureService"))
 local TrainingService = require(script.Parent.Services:WaitForChild("TrainingService"))
 local ShopService = require(script.Parent.Services:WaitForChild("ShopService"))
+local PlayerDataService = require(script.Parent.Services:WaitForChild("PlayerDataService"))
 local AntiCheatService = require(script.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 
 AntiCheatService.Init()
 PlotService.Init()
 ShopService.Init()
+PlayerDataService.Start()
 EconomyService.StartProduction()
 
 local function setupPlayer(player: Player)
     if player:GetAttribute("AIUltimateInitialized") then return end
     player:SetAttribute("AIUltimateInitialized", true)
-    EconomyService.SetupPlayer(player)
+    local savedData = PlayerDataService.LoadPlayer(player)
+    EconomyService.SetupPlayer(player, savedData)
     local plot = PlotService.Claim(player)
     if not plot then
         warn("No free AI laboratory available for " .. player.Name)
