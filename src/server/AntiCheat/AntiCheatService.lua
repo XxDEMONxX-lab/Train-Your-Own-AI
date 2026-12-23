@@ -7,7 +7,7 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared
 local AntiCheatService = {}
 local started = false
 local remoteWindows: {[Player]: {[string]: {startedAt: number, count: number}}} = {}
-local strikes: {[Player]: {points: number, lastDecay: number, movementHits: number, kicked: boolean}} = {}
+local strikes: {[Player]: {points: number, lastDecay: number, movementHits: number, noclipHits: number, airborneSince: number?, kicked: boolean}} = {}
 local lastPositions: {[Player]: {position: Vector3, time: number, graceUntil: number}} = {}
 local exempt: {[number]: boolean} = {}
 
@@ -18,7 +18,7 @@ end
 local function stateFor(player: Player)
     local state = strikes[player]
     if not state then
-        state = {points = 0, lastDecay = os.clock(), movementHits = 0, kicked = false}
+        state = {points = 0, lastDecay = os.clock(), movementHits = 0, noclipHits = 0, airborneSince = nil, kicked = false}
         strikes[player] = state
     end
     return state
@@ -79,6 +79,11 @@ local function watchCharacter(player: Player, character: Model)
             humanoid.JumpPower = 50
         end
     end)
+    humanoid:GetPropertyChangedSignal("HipHeight"):Connect(function()
+        if humanoid.HipHeight > 8 then
+            AntiCheatService.Flag(player, "Abnormally high HipHeight", 2)
+        end
+    end)
 end
 
 local function watchPlayer(player: Player)
@@ -116,20 +121,64 @@ function AntiCheatService.Init()
                 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
                 if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
                     local elapsed = math.max(now - sample.time, 0.05)
-                    local displacement = (root.Position - sample.position).Magnitude
-                    local speed = displacement / elapsed
-                    if now > sample.graceUntil and speed > 90 then
-                        local state = stateFor(player)
-                        state.movementHits += 1
-                        if state.movementHits >= 3 then
-                            AntiCheatService.Flag(player, "Repeated impossible character movement", 2)
-                            state.movementHits = 0
-                            sample.graceUntil = now + 3
+                    local movement = root.Position - sample.position
+                    local speed = movement.Magnitude / elapsed
+                    local state = stateFor(player)
+
+                    if now > sample.graceUntil then
+                        -- Repeated high-speed movement is treated as teleport/speed exploitation.
+                        if speed > 90 then
+                            state.movementHits += 1
+                            if state.movementHits >= 3 then
+                                AntiCheatService.Flag(player, "Repeated impossible character movement", 2)
+                                state.movementHits = 0
+                            end
+                        else
+                            state.movementHits = math.max(0, state.movementHits - 1)
                         end
-                    else
-                        local state = stateFor(player)
-                        state.movementHits = math.max(0, state.movementHits - 1)
+
+                        -- Detect repeated movement through solid geometry. Character parts are
+                        -- excluded so the ray only tests the world between consecutive samples.
+                        if movement.Magnitude > 3 then
+                            local params = RaycastParams.new()
+                            params.FilterType = Enum.RaycastFilterType.Exclude
+                            params.FilterDescendantsInstances = {character}
+                            params.IgnoreWater = true
+                            local hit = workspace:Raycast(sample.position, movement, params)
+                            if hit and hit.Instance:IsA("BasePart") and hit.Instance.CanCollide then
+                                state.noclipHits += 1
+                            else
+                                state.noclipHits = math.max(0, state.noclipHits - 1)
+                            end
+                            if state.noclipHits >= 2 then
+                                AntiCheatService.Flag(player, "Repeated movement through solid geometry (noclip)", 2)
+                            end
+                        end
+
+                        -- A normal jump is short. Sustained unsupported airtime is suspicious;
+                        -- seated, climbing and swimming states are excluded.
+                        local humanoidState = humanoid:GetState()
+                        local excludedState = humanoid.SeatPart ~= nil
+                            or humanoidState == Enum.HumanoidStateType.Climbing
+                            or humanoidState == Enum.HumanoidStateType.Swimming
+                            or humanoidState == Enum.HumanoidStateType.Seated
+                        if humanoid.FloorMaterial == Enum.Material.Air and not excludedState then
+                            state.airborneSince = state.airborneSince or now
+                            if now - state.airborneSince > 7 then
+                                local downParams = RaycastParams.new()
+                                downParams.FilterType = Enum.RaycastFilterType.Exclude
+                                downParams.FilterDescendantsInstances = {character}
+                                local ground = workspace:Raycast(root.Position, Vector3.new(0, -14, 0), downParams)
+                                if not ground then
+                                    AntiCheatService.Flag(player, "Sustained unsupported airborne movement (possible fly exploit)", 2)
+                                end
+                                state.airborneSince = now
+                            end
+                        else
+                            state.airborneSince = nil
+                        end
                     end
+
                     sample.position = root.Position
                     sample.time = now
                 end
