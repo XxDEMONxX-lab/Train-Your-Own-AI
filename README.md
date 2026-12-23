@@ -144,3 +144,14 @@ Sync this repository with Rojo or create matching Script, LocalScript and Module
 
 ## Testing and future work
 The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. Physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, deeper role-specific worker productivity, interactive work tasks, physical cable routing and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
+
+
+## UX Version 7.0
+
+- Context-aware next-step recommendations based on server-owned progression, infrastructure, training and inventory attributes.
+- One-tap shortcuts from the command center to Build, Research and Shop.
+- Recommended-action routing to the relevant management page.
+- Mobile navigation automatically reveals the selected tab in the horizontal tab strip.
+- Reopening a management page returns its scroll position to the top for predictable navigation.
+- Existing purchase confirmation and server-authoritative validation remain in place.
+- Guidance is informational only: it does not award currency, items, upgrades or progression.
