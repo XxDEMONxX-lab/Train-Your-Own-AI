@@ -197,6 +197,7 @@ local statsPage = makePage("Statistics")
 local achievementsPage = makePage("Achievements")
 local settingsPage = makePage("Settings")
 local shopPage = makePage("Shop")
+local dataCenterPage = makePage("DataCenter")
 
 local function statCard(parent: Instance, titleText: string, valueText: string, accent: Color3)
     local card = makeCard(parent, 75)
@@ -288,6 +289,18 @@ local statsEfficiency = statCard(statsPage, "POWER EFFICIENCY", "100%", COLORS.C
 local statsResearch = statCard(statsPage, "RESEARCH LEVEL", "0 / 10", COLORS.Purple)
 local statsNetwork = statCard(statsPage, "NETWORK CAPACITY", "10 PORTS", COLORS.Cyan)
 local statsFacility = statCard(statsPage, "FACILITY STAGE", "STAGE 1", COLORS.Gold)
+
+local dcStatus = statCard(dataCenterPage, "ULTIMATE DATA CENTER", "LOCKED", COLORS.Purple)
+local dcRacks = statCard(dataCenterPage, "ONLINE SERVER RACKS", "0 / 30", COLORS.Cyan)
+local dcGpu = statCard(dataCenterPage, "AI GPU CLUSTERS", "0 / 8", COLORS.Gold)
+local dcStorage = statCard(dataCenterPage, "MODEL STORAGE", "0 / 5000 TB", COLORS.Green)
+local dcLoad = statCard(dataCenterPage, "COMPUTE LOAD", "0%", COLORS.Cyan)
+local dcThroughput = statCard(dataCenterPage, "AI COMPUTE THROUGHPUT", "0 TFLOPS", COLORS.Purple)
+local dcTraining = statCard(dataCenterPage, "LIVE TRAINING PROGRESS", "STANDBY • 0%", COLORS.Gold)
+local dcHint = makeCard(dataCenterPage, 86)
+local dcHintText = text(dcHint, "Unlock Generation 10 and Research Level 10 to activate the multi-floor data center. AI models train digitally on the GPU clusters; no physical robots are used.", 11, COLORS.White, false)
+dcHintText.Position = UDim2.fromOffset(11, 12)
+dcHintText.Size = UDim2.new(1, -22, 0, 62)
 
 local achievementCards: {[string]: TextLabel} = {}
 local function achievementNumber(name: string, fallback: number): number
@@ -590,13 +603,14 @@ local navItems = {
     {Name = "AWARDS", Page = achievementsPage, Heading = "ACHIEVEMENTS", Sub = "Track your progression milestones.", Accent = COLORS.Gold},
     {Name = "SETTINGS", Page = settingsPage, Heading = "SETTINGS", Sub = "Adjust your interface preferences.", Accent = COLORS.Cyan},
     {Name = "SHOP", Page = shopPage, Heading = "FACILITY SHOP", Sub = "Purchase buildings and expand production.", Accent = COLORS.Cyan},
+    {Name = "DATA CENTER", Page = dataCenterPage, Heading = "ULTIMATE AI DATA CENTER", Sub = "Monitor server racks, GPU clusters and AI training.", Accent = COLORS.Purple},
 }
 local navButtons: {TextButton} = {}
 local activePage = homePage
 
 local function selectPage(item: any)
     activePage = item.Page
-    for _, page in ipairs({homePage, buildPage, researchPage, workersPage, inventoryPage, statsPage, achievementsPage, settingsPage, shopPage}) do
+    for _, page in ipairs({homePage, buildPage, researchPage, workersPage, inventoryPage, statsPage, achievementsPage, settingsPage, shopPage, dataCenterPage}) do
         page.Visible = page == activePage
     end
     pageHeading.Text = item.Heading
@@ -718,6 +732,20 @@ local function updateStats()
     statsResearch.Text = tostring(attributeNumber("UpgradeLevel", 0)) .. " / " .. tostring(Config.MaxUpgradeLevel)
     statsNetwork.Text = tostring(ports) .. " PORTS  •  " .. tostring(routers) .. " ROUTER(S)"
     statsFacility.Text = "STAGE " .. tostring(stage)
+    local dcUnlocked = player:GetAttribute("DataCenterUnlocked") == true
+    local serverRacks = attributeNumber("DataCenterServerRacksOnline", 0)
+    local gpuClusters = attributeNumber("DataCenterGPUClustersOnline", 0)
+    local storageUsed = attributeNumber("DataCenterStorageUsedTB", 0)
+    local computeLoad = attributeNumber("DataCenterComputeLoad", 0)
+    local throughput = attributeNumber("DataCenterThroughputTFLOPS", 0)
+    local trainingProgress = attributeNumber("AITrainingProgress", 0)
+    dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED • GEN 10 + RESEARCH 10"
+    dcRacks.Text = tostring(serverRacks) .. " / " .. tostring(Config.DataCenterServerRacks)
+    dcGpu.Text = tostring(gpuClusters) .. " / " .. tostring(Config.DataCenterGPUClusters)
+    dcStorage.Text = tostring(storageUsed) .. " / " .. tostring(Config.DataCenterStorageCapacityTB) .. " TB"
+    dcLoad.Text = tostring(computeLoad) .. "%"
+    dcThroughput.Text = tostring(throughput) .. " TFLOPS"
+    dcTraining.Text = training and ("TRAINING • " .. tostring(trainingProgress) .. "%") or "STANDBY • " .. tostring(trainingProgress) .. "%"
     for _, definition in ipairs(achievementDefinitions) do
         local status = achievementCards[definition.Id]
         local unlocked = definition.Check()
@@ -733,6 +761,8 @@ local attributeKeys = {
     "AITraining", "Overheated", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
     "HardwareParts", "PatchCables", "Hardware_CPU", "Hardware_RAM", "Hardware_GPU", "Hardware_PSU",
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
+    "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
+    "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
