@@ -690,7 +690,9 @@ local function updateStats()
     heatValue.Text = tostring(heat) .. "%  •  " .. (overheated and "OVERHEATED" or "NORMAL")
     heatValue.TextColor3 = overheated and COLORS.Red or (heat >= 75 and COLORS.Gold or COLORS.Green)
     suppliesValue.Text = "COMPUTE " .. compute .. "  •  CABLE " .. cables .. "  •  COOL " .. cooling
-    noteValue.Text = unlocked and "Ultimate AI Data Center unlocked." or (training and "AI training is currently running." or "Facility systems are ready for your next upgrade.")
+    local contractActive = player:GetAttribute("ActiveContract") == true
+    local contractProgress = attributeNumber("ContractProgress", 0)
+    noteValue.Text = contractActive and ("AI client contract • " .. tostring(contractProgress) .. "%") or (unlocked and "Ultimate AI Data Center unlocked." or (training and "AI training is currently running." or "Facility systems are ready for your next upgrade."))
     buildPower.Text = tostring(demand) .. " / " .. tostring(capacity)
     buildHeat.Text = tostring(heat) .. "%  •  " .. (overheated and "OVERHEATED" or "STABLE")
     buildHeat.TextColor3 = overheated and COLORS.Red or (heat >= 75 and COLORS.Gold or COLORS.Green)
@@ -777,7 +779,7 @@ local attributeKeys = {
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
     "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
-    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency",
+    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "ActiveContract", "ContractProgress",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
