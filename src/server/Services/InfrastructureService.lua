@@ -1,0 +1,70 @@
+--!strict
+-- Supplies, physical cable connection, cooling and compute infrastructure.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local InfrastructureService = {}
+local function refreshProduction(player: Player)
+    local level = player:GetAttribute("UpgradeLevel") or 0
+    local workers = player:GetAttribute("WorkerCount") or 0
+    local generation = player:GetAttribute("AIGeneration") or 1
+    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+    local multiplier = 1 + (generation - 1) * Config.GenerationProductionBonus
+    local finalMultiplier = player:GetAttribute("DataCenterUnlocked") == true and Config.DataCenterProductionMultiplier or 1
+    player:SetAttribute("Production", math.floor(base * multiplier * finalMultiplier))
+end
+function InfrastructureService.BindPlayer(player: Player, plot)
+    player:SetAttribute("ComputeModules", 0)
+    player:SetAttribute("CableSpools", 0)
+    player:SetAttribute("CoolingUnits", 0)
+    player:SetAttribute("CablesConnected", false)
+    player:SetAttribute("CoolingOnline", false)
+    local shop = plot.SupplyPrompt
+    shop.ActionText = "Order supply crate ($" .. Config.SupplyCrateCost .. ")"
+    shop.Triggered:Connect(function(who)
+        if who ~= player then return end
+        local cash = EconomyService.GetCash(player)
+        if not cash or cash.Value < Config.SupplyCrateCost then return end
+        cash.Value -= Config.SupplyCrateCost
+        player:SetAttribute("ComputeModules", (player:GetAttribute("ComputeModules") or 0) + Config.CrateComputeModules)
+        player:SetAttribute("CableSpools", (player:GetAttribute("CableSpools") or 0) + Config.CrateCableSpools)
+        player:SetAttribute("CoolingUnits", (player:GetAttribute("CoolingUnits") or 0) + Config.CrateCoolingUnits)
+    end)
+    local cable = plot.CablePrompt
+    cable.Triggered:Connect(function(who)
+        if who ~= player or player:GetAttribute("CablesConnected") == true then return end
+        local count = player:GetAttribute("CableSpools") or 0
+        if count < 1 then return end
+        player:SetAttribute("CableSpools", count - 1)
+        player:SetAttribute("CablesConnected", true)
+        if plot.CableBeam then plot.CableBeam.Enabled = true end
+        cable.ActionText = "CONNECTED"
+        cable.ObjectText = "Power + Data Link Online"
+    end)
+    local cooling = plot.CoolingPrompt
+    cooling.Triggered:Connect(function(who)
+        if who ~= player then return end
+        local count = player:GetAttribute("CoolingUnits") or 0
+        if count < 1 then return end
+        player:SetAttribute("CoolingUnits", count - 1)
+        player:SetAttribute("CoolingOnline", true)
+        cooling.ActionText = "COOLING ONLINE"
+    end)
+    local function update()
+        refreshProduction(player)
+        if player:GetAttribute("AIGeneration") == Config.MaxAIGeneration
+            and (player:GetAttribute("UpgradeLevel") or 0) >= Config.MaxUpgradeLevel then
+            player:SetAttribute("DataCenterUnlocked", true)
+            if plot.DataCenter then
+                plot.DataCenter:SetAttribute("Unlocked", true)
+                for _, item in ipairs(plot.DataCenter:GetDescendants()) do
+                    if item:IsA("BasePart") then item.Transparency = 0 end
+                end
+            end
+        end
+    end
+    for _, attribute in ipairs({"AIGeneration","UpgradeLevel","WorkerCount","DataCenterUnlocked"}) do
+        player:GetAttributeChangedSignal(attribute):Connect(update)
+    end
+end
+return InfrastructureService
