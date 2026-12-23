@@ -233,7 +233,6 @@ local buildHardware = statCard(buildPage, "MANUAL HARDWARE", "0 / 5 INSTALLED", 
 local buildPatchLinks = statCard(buildPage, "PATCH CABLE ROUTING", "0 / 4 CONNECTED", COLORS.Cyan)
 local buildBreaker = statCard(buildPage, "MAIN CIRCUIT BREAKER", "ONLINE", COLORS.Green)
 local buildBenchmark = statCard(buildPage, "LATEST AI BENCHMARK", "NOT TESTED", COLORS.Purple)
-local buildConstruction = statCard(buildPage, "DESERT DATA CENTER", "LAND NOT PURCHASED", COLORS.Gold)
 local buildHint = makeCard(buildPage, 92)
 local buildHintTitle = text(buildHint, "INFRASTRUCTURE CONTROL", 11, COLORS.Cyan, true)
 buildHintTitle.Position = UDim2.fromOffset(11, 9)
@@ -667,9 +666,6 @@ local function updateStats()
     local tripped = player:GetAttribute("PowerTripped")==true
     local grade = player:GetAttribute("LastModelGrade")
     local score = attributeNumber("LastModelScore",0)
-    local landOwned = player:GetAttribute("DesertLandOwned")==true
-    local built = player:GetAttribute("DesertDataCenterBuilt")==true
-    local construction = player:GetAttribute("ConstructionInProgress")==true
 
     incomeLabel.Text = "+" .. tostring(effectiveProduction) .. " / SEC"
     genValue.Text = tostring(generation) .. " / 10"
@@ -694,8 +690,6 @@ local function updateStats()
     buildBreaker.Text = tripped and "TRIPPED • RESET REQUIRED" or "ONLINE"
     buildBreaker.TextColor3 = tripped and COLORS.Red or COLORS.Green
     buildBenchmark.Text = typeof(grade)=="string" and grade~="" and (grade .. " GRADE • " .. tostring(score) .. " PTS") or "NOT TESTED"
-    buildConstruction.Text = built and "COMPLETE" or (construction and (tostring(attributeNumber("ConstructionProgress",0)) .. "% BUILT") or (landOwned and (player:GetAttribute("ArchitectHired")==true and (player:GetAttribute("ConstructionCrewHired")==true and "CREW READY" or "ARCHITECT HIRED") or "LAND PURCHASED") or "LAND NOT PURCHASED"))
-    buildConstruction.TextColor3 = built and COLORS.Green or COLORS.Gold
     researchGen.Text = tostring(generation) .. " / 10"
     researchTraining.Text = training and "TRAINING..." or "STANDBY"
     researchModules.Text = tostring(compute)
@@ -739,8 +733,6 @@ local attributeKeys = {
     "AITraining", "Overheated", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
     "HardwareParts", "PatchCables", "Hardware_CPU", "Hardware_RAM", "Hardware_GPU", "Hardware_PSU",
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
-    "HardwareReady", "PowerTripped", "LastModelScore", "LastModelGrade", "DesertLandOwned",
-    "ArchitectHired", "ConstructionCrewHired", "ConstructionInProgress", "ConstructionProgress", "DesertDataCenterBuilt",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
