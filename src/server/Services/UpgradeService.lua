@@ -1,10 +1,10 @@
 --!strict
--- Validates upgrade purchases on the server.
+-- Server-authoritative research upgrades and final data-center unlock.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
-
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 local UpgradeService = {}
 
@@ -14,44 +14,45 @@ end
 
 function UpgradeService.BindPlayer(player: Player, plot)
     local prompt: ProximityPrompt = plot.UpgradePrompt
-    prompt.ActionText = "Upgrade ($" .. upgradeCost(0) .. ")"
+    local function refreshPrompt()
+        local level = player:GetAttribute("UpgradeLevel") or 0
+        if level >= Config.MaxUpgradeLevel then
+            prompt.ActionText = "MAX RESEARCH"
+            prompt.ObjectText = "Data Center Unlocked"
+        else
+            prompt.ActionText = "Upgrade ($" .. upgradeCost(level) .. ")"
+        end
+    end
+    refreshPrompt()
 
     prompt.Triggered:Connect(function(triggeringPlayer)
-        if triggeringPlayer ~= player then
-            return
-        end
-
-        local cash = EconomyService.GetCash(player)
-        if not cash then
-            return
-        end
-
+        if triggeringPlayer ~= player then return end
         local level = player:GetAttribute("UpgradeLevel")
-        if typeof(level) ~= "number" then
-            level = 0
-        end
-
+        if typeof(level) ~= "number" then level = 0 end
+        if level >= Config.MaxUpgradeLevel then return end
+        local cash = EconomyService.GetCash(player)
+        if not cash then return end
         local cost = upgradeCost(level)
-        if cash.Value < cost then
-            return
-        end
+        if cash.Value < cost then return end
 
         cash.Value -= cost
         level += 1
-
         player:SetAttribute("UpgradeLevel", level)
-        player:SetAttribute("Production", Config.StartingProduction + level * Config.UpgradeBonus)
+        local baseProduction = Config.StartingProduction + level * Config.UpgradeBonus
+        local workers = player:GetAttribute("WorkerCount") or 0
+        local multiplier = player:GetAttribute("DataCenterUnlocked") and Config.DataCenterProductionMultiplier or 1
+        player:SetAttribute("Production", math.floor((baseProduction + workers * Config.WorkerProductionBonus) * multiplier))
 
-        prompt.ActionText = "Upgrade ($" .. upgradeCost(level) .. ")"
+        if level >= Config.DataCenterUnlockLevel then
+            player:SetAttribute("DataCenterUnlocked", true)
+            PlotService.UnlockDataCenter(player)
+        end
+        refreshPrompt()
     end)
 
     plot.GeneratorPrompt.Triggered:Connect(function(triggeringPlayer)
-        if triggeringPlayer ~= player then
-            return
-        end
-
-        -- The client HUD displays the current production rate.
-        -- Future AI inventory/collection logic will be connected here.
+        if triggeringPlayer ~= player then return end
+        player:SetAttribute("ManualOperations", (player:GetAttribute("ManualOperations") or 0) + 1)
     end)
 end
 
