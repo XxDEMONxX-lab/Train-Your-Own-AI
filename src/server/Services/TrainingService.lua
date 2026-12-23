@@ -41,6 +41,8 @@ function TrainingService.BindPlayer(player: Player, plot)
         if (player:GetAttribute("PowerEfficiency") or 0) < Config.MinimumTrainingPowerEfficiency then return end
         if (player:GetAttribute("PowerCapacity") or 0) < (player:GetAttribute("PowerDemand") or math.huge) then return end
         if player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then return end
+        local datasetSize = player:GetAttribute("DatasetSize") or Config.DatasetStartingSize
+        if datasetSize < 10 then return end
         local modules = player:GetAttribute("ComputeModules") or 0
         if modules < 1 then return end
         local cash = EconomyService.GetCash(player)
@@ -80,6 +82,8 @@ function TrainingService.BindPlayer(player: Player, plot)
                     reason = "PAUSED • LOW POWER EFFICIENCY"
                 elseif player:GetAttribute("CoolingOnline") ~= true then
                     reason = "PAUSED • COOLING OFFLINE"
+                elseif (player:GetAttribute("DatasetSize") or 0) < 1 then
+                    reason = "PAUSED • DATASET EMPTY"
                 elseif player:GetAttribute("ServerFault") == true then
                     reason = "PAUSED • SERVER MAINTENANCE REQUIRED"
                 elseif player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then
