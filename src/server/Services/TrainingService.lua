@@ -37,7 +37,7 @@ function TrainingService.BindPlayer(player: Player, plot)
         local gen = player:GetAttribute("AIGeneration") or 1
         if gen >= Config.MaxAIGeneration then return end
         if player:GetAttribute("CablesConnected") ~= true or player:GetAttribute("CoolingOnline") ~= true then return end
-        if player:GetAttribute("PowerTripped") == true or player:GetAttribute("Overheated") == true then return end
+        if player:GetAttribute("PowerTripped") == true or player:GetAttribute("Overheated") == true or player:GetAttribute("ServerFault") == true then return end
         if (player:GetAttribute("PowerEfficiency") or 0) < Config.MinimumTrainingPowerEfficiency then return end
         if (player:GetAttribute("PowerCapacity") or 0) < (player:GetAttribute("PowerDemand") or math.huge) then return end
         if player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then return end
