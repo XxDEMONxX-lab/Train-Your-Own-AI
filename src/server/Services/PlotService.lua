@@ -125,7 +125,6 @@ local function createPlot(index: number)
         local floor = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, 0.8, spec.Depth), center - Vector3.new(0, spec.Height / 2 - 0.4, 0), Color3.fromRGB(18,30,48), Enum.Material.Metal)
         floor.Transparency = 1
         local wallHeight = spec.Height - 1
-        local wallY = center.Y + 0.1
         local back = makePart(stageModel, "BackWall", Vector3.new(spec.Width, wallHeight, 0.8), center + Vector3.new(0, 0, -spec.Depth / 2), spec.Color, Enum.Material.Metal)
         local left = makePart(stageModel, "SideWall", Vector3.new(0.8, wallHeight, spec.Depth), center + Vector3.new(-spec.Width / 2, 0, 0), spec.Color, Enum.Material.Metal)
         local right = makePart(stageModel, "SideWall", Vector3.new(0.8, wallHeight, spec.Depth), center + Vector3.new(spec.Width / 2, 0, 0), spec.Color, Enum.Material.Metal)
@@ -133,9 +132,12 @@ local function createPlot(index: number)
         local frontRight = makePart(stageModel, "FrontWing", Vector3.new((spec.Width - 5) / 2, wallHeight, 0.8), center + Vector3.new((spec.Width + 5) / 4, 0, spec.Depth / 2), spec.Color, Enum.Material.Metal)
         local roof = makePart(stageModel, "Roof", Vector3.new(spec.Width + 1, 0.8, spec.Depth + 1), center + Vector3.new(0, spec.Height / 2, 0), Color3.fromRGB(15,25,45), Enum.Material.Metal)
         for _, panel in ipairs({back,left,right,frontLeft,frontRight,roof}) do panel.Transparency = 1 end
-        local glass = makePart(stageModel, "GlazedFacade", Vector3.new(spec.Width - 5, wallHeight - 2, 0.25), center + Vector3.new(0, 0, spec.Depth / 2 + 0.42), Config.Colors.Cyan, Enum.Material.Glass)
-        glass.Transparency = 1
-        glass.CanCollide = false
+        for _, side in ipairs({-1, 1}) do
+            local glass = makePart(stageModel, "GlazedFacade", Vector3.new((spec.Width - 5) / 2, wallHeight - 2, 0.25),
+                center + Vector3.new(side * (spec.Width + 5) / 4, 0, spec.Depth / 2 + 0.42), Config.Colors.Cyan, Enum.Material.Glass)
+            glass.Transparency = 1
+            glass.CanCollide = false
+        end
         local signPart = makePart(stageModel, "BuildingSign", Vector3.new(math.min(spec.Width - 4, 26), 2, 0.5), center + Vector3.new(0, spec.Height / 2 - 2, spec.Depth / 2 + 0.55), Config.Colors.Blue, Enum.Material.Neon)
         signPart.Transparency = 1
         addLabel(signPart, spec.Label)
