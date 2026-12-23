@@ -16,11 +16,12 @@ local function refreshProduction(player: Player)
     player:SetAttribute("Production", math.floor(base * multiplier * finalMultiplier))
 end
 function InfrastructureService.BindPlayer(player: Player, plot)
-    player:SetAttribute("ComputeModules", 0)
-    player:SetAttribute("CableSpools", 0)
-    player:SetAttribute("CoolingUnits", 0)
-    player:SetAttribute("CablesConnected", false)
-    player:SetAttribute("CoolingOnline", false)
+    -- Preserve values restored by PlayerDataService; initialize only missing attributes.
+    if player:GetAttribute("ComputeModules") == nil then player:SetAttribute("ComputeModules", 0) end
+    if player:GetAttribute("CableSpools") == nil then player:SetAttribute("CableSpools", 0) end
+    if player:GetAttribute("CoolingUnits") == nil then player:SetAttribute("CoolingUnits", 0) end
+    if player:GetAttribute("CablesConnected") == nil then player:SetAttribute("CablesConnected", false) end
+    if player:GetAttribute("CoolingOnline") == nil then player:SetAttribute("CoolingOnline", false) end
     local shop = plot.SupplyPrompt
     shop.ActionText = "Order supply crate ($" .. Config.SupplyCrateCost .. ")"
     shop.Triggered:Connect(function(who)
