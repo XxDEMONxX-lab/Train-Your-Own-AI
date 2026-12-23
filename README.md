@@ -9,6 +9,8 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Rebuilds worker display models and purchased facility structures when a player rejoins.
 - Load/save failures are protected with `pcall` and logged for diagnosis.
 - Redesigned plot environment with illuminated floor grid, campus entry apron, structural ribs, entrance signage and lighting.
+- Responsive mobile HUD with live network-stage, router-count and total-port telemetry.
+- Facility shop refactored to a single server remote listener instead of one listener per player.
 - DataStore access must be enabled in Studio for testing; published experience permissions and runtime testing are still required.
 
 ## Main progression
