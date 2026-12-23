@@ -110,31 +110,33 @@ local function createPlot(index: number)
     stageFolder.Name = "StageBuildings"
     stageFolder.Parent = model
     local stageSpecs = {
-        {Name="Stage1_Garage", Label="STARTUP GARAGE", Color=Color3.fromRGB(48,65,78), Width=30, Height=11, Depth=24, X=-20, Z=-25},
-        {Name="Stage2_AI_Office", Label="AI OFFICE", Color=Color3.fromRGB(25,88,115), Width=34, Height=17, Depth=26, X=18, Z=-24},
-        {Name="Stage3_Research_Lab", Label="RESEARCH LAB", Color=Color3.fromRGB(48,48,112), Width=36, Height=22, Depth=28, X=-18, Z=24},
-        {Name="Stage4_Network_Campus", Label="NETWORK CAMPUS", Color=Color3.fromRGB(35,75,112), Width=42, Height=26, Depth=30, X=18, Z=23},
-        {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=46, Height=30, Depth=32, X=0, Z=-3},
+        {Name="Stage1_Garage", Label="STARTUP GARAGE", Color=Color3.fromRGB(48,65,78), Width=22, Height=10, Depth=14},
+        {Name="Stage2_AI_Office", Label="AI OFFICE", Color=Color3.fromRGB(25,88,115), Width=25, Height=13, Depth=16},
+        {Name="Stage3_Research_Lab", Label="RESEARCH LAB", Color=Color3.fromRGB(48,48,112), Width=28, Height=16, Depth=18},
+        {Name="Stage4_Network_Campus", Label="NETWORK CAMPUS", Color=Color3.fromRGB(35,75,112), Width=31, Height=20, Depth=20},
+        {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=34, Height=24, Depth=22},
     }
     for stageIndex, spec in ipairs(stageSpecs) do
         local stageModel = Instance.new("Model")
         stageModel.Name = spec.Name
         stageModel.Parent = stageFolder
-        local center = origin + Vector3.new(spec.X, 1 + spec.Height / 2, spec.Z)
-        local shell = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, spec.Height, spec.Depth), center, spec.Color, Enum.Material.Metal)
-        shell.Transparency = 1
-        shell:SetAttribute("Stage", stageIndex)
-        local roof = makePart(stageModel, "Roof", Vector3.new(spec.Width + 2, 1, spec.Depth + 2), center + Vector3.new(0, spec.Height / 2 + 0.5, 0), Color3.fromRGB(15,25,45), Enum.Material.Metal)
-        roof.Transparency = 1
-        for side = -1, 1, 2 do
-            local glass = makePart(stageModel, "GlazedFacade", Vector3.new(spec.Width - 4, spec.Height - 3, 0.35), center + Vector3.new(0, 0, side * (spec.Depth / 2 + 0.2)), Config.Colors.Cyan, Enum.Material.Glass)
-            glass.Transparency = 1
-        end
-        for floor = 1, math.max(2, math.floor(spec.Height / 5)) do
-            local strip = makePart(stageModel, "FloorLight", Vector3.new(spec.Width - 3, 0.22, 0.35), center + Vector3.new(0, -spec.Height / 2 + floor * 4, -spec.Depth / 2 - 0.42), Config.Colors.Cyan, Enum.Material.Neon)
-            strip.Transparency = 1
-        end
-        local signPart = makePart(stageModel, "BuildingSign", Vector3.new(math.min(spec.Width - 4, 26), 2, 0.5), center + Vector3.new(0, spec.Height / 2 - 2, -spec.Depth / 2 - 0.5), Config.Colors.Blue, Enum.Material.Neon)
+        -- All tiers occupy the back-left campus corner so existing gameplay stations stay accessible.
+        local center = origin + Vector3.new(-20, 1 + spec.Height / 2, -25)
+        local floor = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, 0.8, spec.Depth), center - Vector3.new(0, spec.Height / 2 - 0.4, 0), Color3.fromRGB(18,30,48), Enum.Material.Metal)
+        floor.Transparency = 1
+        local wallHeight = spec.Height - 1
+        local wallY = center.Y + 0.1
+        local back = makePart(stageModel, "BackWall", Vector3.new(spec.Width, wallHeight, 0.8), center + Vector3.new(0, 0, -spec.Depth / 2), spec.Color, Enum.Material.Metal)
+        local left = makePart(stageModel, "SideWall", Vector3.new(0.8, wallHeight, spec.Depth), center + Vector3.new(-spec.Width / 2, 0, 0), spec.Color, Enum.Material.Metal)
+        local right = makePart(stageModel, "SideWall", Vector3.new(0.8, wallHeight, spec.Depth), center + Vector3.new(spec.Width / 2, 0, 0), spec.Color, Enum.Material.Metal)
+        local frontLeft = makePart(stageModel, "FrontWing", Vector3.new((spec.Width - 5) / 2, wallHeight, 0.8), center + Vector3.new(-(spec.Width + 5) / 4, 0, spec.Depth / 2), spec.Color, Enum.Material.Metal)
+        local frontRight = makePart(stageModel, "FrontWing", Vector3.new((spec.Width - 5) / 2, wallHeight, 0.8), center + Vector3.new((spec.Width + 5) / 4, 0, spec.Depth / 2), spec.Color, Enum.Material.Metal)
+        local roof = makePart(stageModel, "Roof", Vector3.new(spec.Width + 1, 0.8, spec.Depth + 1), center + Vector3.new(0, spec.Height / 2, 0), Color3.fromRGB(15,25,45), Enum.Material.Metal)
+        for _, panel in ipairs({back,left,right,frontLeft,frontRight,roof}) do panel.Transparency = 1 end
+        local glass = makePart(stageModel, "GlazedFacade", Vector3.new(spec.Width - 5, wallHeight - 2, 0.25), center + Vector3.new(0, 0, spec.Depth / 2 + 0.42), Config.Colors.Cyan, Enum.Material.Glass)
+        glass.Transparency = 1
+        glass.CanCollide = false
+        local signPart = makePart(stageModel, "BuildingSign", Vector3.new(math.min(spec.Width - 4, 26), 2, 0.5), center + Vector3.new(0, spec.Height / 2 - 2, spec.Depth / 2 + 0.55), Config.Colors.Blue, Enum.Material.Neon)
         signPart.Transparency = 1
         addLabel(signPart, spec.Label)
         stageModel:SetAttribute("Stage", stageIndex)
