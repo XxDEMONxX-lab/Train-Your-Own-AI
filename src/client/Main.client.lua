@@ -36,12 +36,13 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local scale = Instance.new("UIScale")
 scale.Name = "ResponsiveScale"
 scale.Parent = gui
+local currentScale = 1
 
 local function updateScale()
     local camera = workspace.CurrentCamera
     if camera then
         local width = camera.ViewportSize.X
-        scale.Scale = math.clamp(width / 430, 0.72, 1.08)
+        scale.Scale = math.clamp(width / 430, 0.72, 1.08) * currentScale
     end
 end
 updateScale()
@@ -276,14 +277,18 @@ local statsNetwork = statCard(statsPage, "NETWORK CAPACITY", "10 PORTS", COLORS.
 local statsFacility = statCard(statsPage, "FACILITY STAGE", "STAGE 1", COLORS.Gold)
 
 local achievementCards: {[string]: TextLabel} = {}
+local function achievementNumber(name: string, fallback: number): number
+    local value = player:GetAttribute(name)
+    return typeof(value) == "number" and value or fallback
+end
 local achievementDefinitions = {
-    {Id = "first_generation", Title = "FIRST INTELLIGENCE", Detail = "Reach AI Generation 2.", Check = function() return attributeNumber("AIGeneration", 1) >= 2 end},
-    {Id = "team_builder", Title = "TEAM BUILDER", Detail = "Hire 5 workers.", Check = function() return attributeNumber("WorkerCount", 0) >= 5 end},
-    {Id = "full_team", Title = "FULL WORKFORCE", Detail = "Hire all 12 workers.", Check = function() return attributeNumber("WorkerCount", 0) >= Config.MaxWorkers end},
-    {Id = "network_pro", Title = "NETWORK EXPANSION", Detail = "Reach Network Stage 4.", Check = function() return attributeNumber("NetworkStage", 1) >= 4 end},
-    {Id = "power_ready", Title = "POWER ENGINEER", Detail = "Upgrade power at least once.", Check = function() return attributeNumber("PowerLevel", 0) >= 1 end},
+    {Id = "first_generation", Title = "FIRST INTELLIGENCE", Detail = "Reach AI Generation 2.", Check = function() return achievementNumber("AIGeneration", 1) >= 2 end},
+    {Id = "team_builder", Title = "TEAM BUILDER", Detail = "Hire 5 workers.", Check = function() return achievementNumber("WorkerCount", 0) >= 5 end},
+    {Id = "full_team", Title = "FULL WORKFORCE", Detail = "Hire all 12 workers.", Check = function() return achievementNumber("WorkerCount", 0) >= Config.MaxWorkers end},
+    {Id = "network_pro", Title = "NETWORK EXPANSION", Detail = "Reach Network Stage 4.", Check = function() return achievementNumber("NetworkStage", 1) >= 4 end},
+    {Id = "power_ready", Title = "POWER ENGINEER", Detail = "Upgrade power at least once.", Check = function() return achievementNumber("PowerLevel", 0) >= 1 end},
     {Id = "cooling_online", Title = "COOLING ONLINE", Detail = "Bring facility cooling online.", Check = function() return player:GetAttribute("CoolingOnline") == true end},
-    {Id = "ultimate_ai", Title = "ULTIMATE INTELLIGENCE", Detail = "Reach AI Generation 10.", Check = function() return attributeNumber("AIGeneration", 1) >= 10 end},
+    {Id = "ultimate_ai", Title = "ULTIMATE INTELLIGENCE", Detail = "Reach AI Generation 10.", Check = function() return achievementNumber("AIGeneration", 1) >= 10 end},
     {Id = "data_center", Title = "DATA CENTER TYCOON", Detail = "Unlock the Ultimate Data Center.", Check = function() return player:GetAttribute("DataCenterUnlocked") == true end},
 }
 for index, definition in ipairs(achievementDefinitions) do
@@ -319,7 +324,6 @@ scaleDown.Size = UDim2.new(0.16, -4, 0, 32)
 local scaleUp = button(scaleCard, "+", COLORS.Blue, 30)
 scaleUp.Position = UDim2.new(0.82, 0, 0, 13)
 scaleUp.Size = UDim2.new(0.16, -4, 0, 32)
-local currentScale = 1
 local function applyScale()
     local camera = workspace.CurrentCamera
     local width = camera and camera.ViewportSize.X or 430
