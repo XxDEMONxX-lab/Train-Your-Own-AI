@@ -70,6 +70,9 @@ local Config = {
     TrainingBaseCost = 600,
     TrainingCostMultiplier = 1.7,
     TrainingDuration = 30,
+    TrainingPowerDemand = 18,
+    TrainingHeatPerTick = 1.5,
+    MinimumTrainingPowerEfficiency = 0.5,
     ProductionTickSeconds = 1,
 
     Colors = {
