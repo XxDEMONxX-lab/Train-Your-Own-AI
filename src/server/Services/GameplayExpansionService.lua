@@ -18,12 +18,13 @@ local COMPONENTS = {
     {Id="RAM", Label="Memory Modules", Offset=Vector3.new(-15, 3.2, -18)},
     {Id="GPU", Label="AI Accelerator GPU", Offset=Vector3.new(-5, 3.2, -18)},
     {Id="PSU", Label="Power Supply", Offset=Vector3.new(5, 3.2, -18)},
+    {Id="FAN", Label="Cooling Fan", Offset=Vector3.new(15, 3.2, -18)},
 }
 local CABLES = {
     {Id="CPU_POWER", Label="CPU power", Target="PSU", Offset=Vector3.new(-25, 3.2, -29)},
     {Id="GPU_POWER", Label="GPU power", Target="GPU", Offset=Vector3.new(-15, 3.2, -29)},
     {Id="DATA_LINK", Label="Data bus", Target="CPU", Offset=Vector3.new(-5, 3.2, -29)},
-    {Id="COOLING_LINK", Label="Cooling control", Target="RAM", Offset=Vector3.new(5, 3.2, -29)},
+    {Id="COOLING_LINK", Label="Cooling control", Target="FAN", Offset=Vector3.new(5, 3.2, -29)},
 }
 
 local function part(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3, material: Enum.Material?)
