@@ -191,6 +191,10 @@ local homePage = makePage("Home")
 local buildPage = makePage("Build")
 local researchPage = makePage("Research")
 local workersPage = makePage("Workers")
+local inventoryPage = makePage("Inventory")
+local statsPage = makePage("Statistics")
+local achievementsPage = makePage("Achievements")
+local settingsPage = makePage("Settings")
 local shopPage = makePage("Shop")
 
 local function statCard(parent: Instance, titleText: string, valueText: string, accent: Color3)
@@ -254,6 +258,83 @@ workersHintTitle.Size = UDim2.new(1, -22, 0, 18)
 local workersHintText = text(workersHint, "Hire workers at the physical hiring station on your plot. Roles currently include Engineer, Researcher, Technician, Security and Manager.", 11, COLORS.White, false)
 workersHintText.Position = UDim2.fromOffset(11, 31)
 workersHintText.Size = UDim2.new(1, -22, 0, 62)
+
+-- Version 4.0: inventory, statistics, achievements and settings.
+local inventoryCompute = statCard(inventoryPage, "COMPUTE MODULES", "0", COLORS.Cyan)
+local inventoryCables = statCard(inventoryPage, "CABLE SPOOLS", "0", COLORS.Gold)
+local inventoryCooling = statCard(inventoryPage, "COOLING UNITS", "0", COLORS.Green)
+local inventoryCapacity = makeCard(inventoryPage, 62)
+local inventoryCapacityText = text(inventoryCapacity, "SUPPLY STORAGE  •  Quantities update from your server profile.", 10, COLORS.Muted, false)
+inventoryCapacityText.Position = UDim2.fromOffset(11, 10)
+inventoryCapacityText.Size = UDim2.new(1, -22, 0, 42)
+
+local statsGeneration = statCard(statsPage, "AI GENERATION", "1 / 10", COLORS.Gold)
+local statsProduction = statCard(statsPage, "BASE PRODUCTION", "5 / SEC", COLORS.Green)
+local statsEfficiency = statCard(statsPage, "POWER EFFICIENCY", "100%", COLORS.Cyan)
+local statsResearch = statCard(statsPage, "RESEARCH LEVEL", "0 / 10", COLORS.Purple)
+local statsNetwork = statCard(statsPage, "NETWORK CAPACITY", "10 PORTS", COLORS.Cyan)
+local statsFacility = statCard(statsPage, "FACILITY STAGE", "STAGE 1", COLORS.Gold)
+
+local achievementCards: {[string]: TextLabel} = {}
+local achievementDefinitions = {
+    {Id = "first_generation", Title = "FIRST INTELLIGENCE", Detail = "Reach AI Generation 2.", Check = function() return attributeNumber("AIGeneration", 1) >= 2 end},
+    {Id = "team_builder", Title = "TEAM BUILDER", Detail = "Hire 5 workers.", Check = function() return attributeNumber("WorkerCount", 0) >= 5 end},
+    {Id = "full_team", Title = "FULL WORKFORCE", Detail = "Hire all 12 workers.", Check = function() return attributeNumber("WorkerCount", 0) >= Config.MaxWorkers end},
+    {Id = "network_pro", Title = "NETWORK EXPANSION", Detail = "Reach Network Stage 4.", Check = function() return attributeNumber("NetworkStage", 1) >= 4 end},
+    {Id = "power_ready", Title = "POWER ENGINEER", Detail = "Upgrade power at least once.", Check = function() return attributeNumber("PowerLevel", 0) >= 1 end},
+    {Id = "cooling_online", Title = "COOLING ONLINE", Detail = "Bring facility cooling online.", Check = function() return player:GetAttribute("CoolingOnline") == true end},
+    {Id = "ultimate_ai", Title = "ULTIMATE INTELLIGENCE", Detail = "Reach AI Generation 10.", Check = function() return attributeNumber("AIGeneration", 1) >= 10 end},
+    {Id = "data_center", Title = "DATA CENTER TYCOON", Detail = "Unlock the Ultimate Data Center.", Check = function() return player:GetAttribute("DataCenterUnlocked") == true end},
+}
+for index, definition in ipairs(achievementDefinitions) do
+    local card = makeCard(achievementsPage, 64)
+    card.LayoutOrder = index
+    local titleLabel = text(card, definition.Title, 11, COLORS.Gold, true)
+    titleLabel.Position = UDim2.fromOffset(11, 8)
+    titleLabel.Size = UDim2.new(1, -22, 0, 18)
+    local detailLabel = text(card, definition.Detail, 10, COLORS.Muted, false)
+    detailLabel.Position = UDim2.fromOffset(11, 29)
+    detailLabel.Size = UDim2.new(0.72, -11, 0, 25)
+    local statusLabel = text(card, "LOCKED", 10, COLORS.Red, true)
+    statusLabel.Position = UDim2.new(0.72, 0, 0, 25)
+    statusLabel.Size = UDim2.new(0.28, -10, 0, 22)
+    statusLabel.TextXAlignment = Enum.TextXAlignment.Right
+    achievementCards[definition.Id] = statusLabel
+end
+
+local settingsDescription = makeCard(settingsPage, 70)
+local settingsDescriptionText = text(settingsDescription, "DISPLAY SETTINGS", 11, COLORS.Cyan, true)
+settingsDescriptionText.Position = UDim2.fromOffset(11, 8)
+settingsDescriptionText.Size = UDim2.new(1, -22, 0, 18)
+local settingsValueText = text(settingsDescription, "Adjust interface scale for your device.", 10, COLORS.Muted, false)
+settingsValueText.Position = UDim2.fromOffset(11, 31)
+settingsValueText.Size = UDim2.new(1, -22, 0, 24)
+local scaleCard = makeCard(settingsPage, 58)
+local scaleLabel = text(scaleCard, "UI SCALE  •  100%", 11, COLORS.White, true)
+scaleLabel.Position = UDim2.fromOffset(11, 7)
+scaleLabel.Size = UDim2.new(0.55, -11, 0, 18)
+local scaleDown = button(scaleCard, "−", COLORS.Surface3, 30)
+scaleDown.Position = UDim2.new(0.62, 0, 0, 13)
+scaleDown.Size = UDim2.new(0.16, -4, 0, 32)
+local scaleUp = button(scaleCard, "+", COLORS.Blue, 30)
+scaleUp.Position = UDim2.new(0.82, 0, 0, 13)
+scaleUp.Size = UDim2.new(0.16, -4, 0, 32)
+local currentScale = 1
+local function applyScale()
+    local camera = workspace.CurrentCamera
+    local width = camera and camera.ViewportSize.X or 430
+    local deviceScale = math.clamp(width / 430, 0.72, 1.08)
+    scale.Scale = deviceScale * currentScale
+    scaleLabel.Text = "UI SCALE  •  " .. tostring(math.floor(currentScale * 100)) .. "%"
+end
+scaleDown.Activated:Connect(function()
+    currentScale = math.max(0.8, math.floor((currentScale - 0.05) * 100 + 0.5) / 100)
+    applyScale()
+end)
+scaleUp.Activated:Connect(function()
+    currentScale = math.min(1.2, math.floor((currentScale + 0.05) * 100 + 0.5) / 100)
+    applyScale()
+end)
 
 -- Shop page catalogue, purchase confirmation stays client-side only; server remains authoritative.
 local notify: (string, boolean?) -> ()
@@ -458,13 +539,18 @@ redeemRemote.OnClientEvent:Connect(function(kind, message, success)
 end)
 
 -- Bottom navigation
-local nav = Instance.new("Frame")
+local nav = Instance.new("ScrollingFrame")
 nav.Name = "BottomNavigation"
 nav.AnchorPoint = Vector2.new(0.5, 1)
 nav.Position = UDim2.new(0.5, 0, 1, -8)
 nav.Size = UDim2.new(1, -20, 0, 54)
 nav.BackgroundColor3 = COLORS.Surface
 nav.BorderSizePixel = 0
+nav.ScrollBarThickness = 2
+nav.ScrollBarImageColor3 = COLORS.Cyan
+nav.ScrollingDirection = Enum.ScrollingDirection.X
+nav.AutomaticCanvasSize = Enum.AutomaticSize.X
+nav.CanvasSize = UDim2.fromOffset(0, 0)
 nav.Parent = gui
 round(nav, 15)
 outline(nav, COLORS.Cyan, 0.72)
@@ -481,7 +567,11 @@ local navItems = {
     {Name = "HOME", Page = homePage, Heading = "COMMAND CENTER", Sub = "Your AI facility at a glance.", Accent = COLORS.Cyan},
     {Name = "BUILD", Page = buildPage, Heading = "INFRASTRUCTURE", Sub = "Power, cooling and network systems.", Accent = COLORS.Green},
     {Name = "RESEARCH", Page = researchPage, Heading = "AI RESEARCH", Sub = "Train and advance your AI generation.", Accent = COLORS.Gold},
-    {Name = "WORKERS", Page = workersPage, Heading = "WORKFORCE", Sub = "Manage your facility team.", Accent = COLORS.Purple},
+    {Name = "WORKERS", Page = workersPage, Heading = "WORKFORCE", Sub = "Review your facility team.", Accent = COLORS.Purple},
+    {Name = "ITEMS", Page = inventoryPage, Heading = "INVENTORY", Sub = "Track your facility supplies.", Accent = COLORS.Gold},
+    {Name = "STATS", Page = statsPage, Heading = "STATISTICS", Sub = "Monitor your current progression.", Accent = COLORS.Green},
+    {Name = "AWARDS", Page = achievementsPage, Heading = "ACHIEVEMENTS", Sub = "Track your progression milestones.", Accent = COLORS.Gold},
+    {Name = "SETTINGS", Page = settingsPage, Heading = "SETTINGS", Sub = "Adjust your interface preferences.", Accent = COLORS.Cyan},
     {Name = "SHOP", Page = shopPage, Heading = "FACILITY SHOP", Sub = "Purchase buildings and expand production.", Accent = COLORS.Cyan},
 }
 local navButtons: {TextButton} = {}
@@ -489,7 +579,7 @@ local activePage = homePage
 
 local function selectPage(item: any)
     activePage = item.Page
-    for _, page in ipairs({homePage, buildPage, researchPage, workersPage, shopPage}) do
+    for _, page in ipairs({homePage, buildPage, researchPage, workersPage, inventoryPage, statsPage, achievementsPage, settingsPage, shopPage}) do
         page.Visible = page == activePage
     end
     pageHeading.Text = item.Heading
@@ -507,7 +597,7 @@ for _, item in ipairs(navItems) do
     b.AutoButtonColor = false
     b.BackgroundColor3 = COLORS.Surface
     b.BorderSizePixel = 0
-    b.Size = UDim2.new(0.2, -5, 1, 0)
+    b.Size = UDim2.fromOffset(76, 1)
     b.Text = item.Name
     b.TextColor3 = COLORS.Muted
     b.TextSize = 9
@@ -574,13 +664,28 @@ local function updateStats()
     researchTraining.Text = training and "TRAINING..." or "STANDBY"
     researchModules.Text = tostring(compute)
     workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
+    inventoryCompute.Text = tostring(compute)
+    inventoryCables.Text = tostring(cables)
+    inventoryCooling.Text = tostring(cooling)
+    statsGeneration.Text = tostring(generation) .. " / 10"
+    statsProduction.Text = tostring(production) .. " / SEC"
+    statsEfficiency.Text = tostring(math.floor(efficiency * 100)) .. "%"
+    statsResearch.Text = tostring(attributeNumber("UpgradeLevel", 0)) .. " / " .. tostring(Config.MaxUpgradeLevel)
+    statsNetwork.Text = tostring(ports) .. " PORTS  •  " .. tostring(routers) .. " ROUTER(S)"
+    statsFacility.Text = "STAGE " .. tostring(stage)
+    for _, definition in ipairs(achievementDefinitions) do
+        local status = achievementCards[definition.Id]
+        local unlocked = definition.Check()
+        status.Text = unlocked and "UNLOCKED" or "LOCKED"
+        status.TextColor3 = unlocked and COLORS.Green or COLORS.Red
+    end
 end
 
 local attributeKeys = {
     "Production", "PowerEfficiency", "AIGeneration", "WorkerCount", "ComputeModules",
     "CableSpools", "CoolingUnits", "NetworkStage", "RouterCount", "TotalRouterPorts",
     "PowerCapacity", "PowerDemand", "Heat", "CablesConnected", "CoolingOnline",
-    "AITraining", "Overheated", "DataCenterUnlocked",
+    "AITraining", "Overheated", "DataCenterUnlocked", "PowerLevel", "UpgradeLevel",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
@@ -598,4 +703,5 @@ end)
 
 updateStats()
 updateCash()
-print("Build an AI: Ultimate UI Version 3.0 loaded.")
+applyScale()
+print("Build an AI: Ultimate UI Version 4.0 loaded.")
