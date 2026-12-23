@@ -104,85 +104,6 @@ local function refreshLeaderboard(rows: TextLabel)
     end
     rows.Text=table.concat(output,"\n")
 end
-local function makeDesertSite(plot, player: Player)
-    local origin=plot.Origin+Vector3.new(0,1.2,58)
-    local folder=Instance.new("Folder"); folder.Name="DesertExpansion"; folder.Parent=plot.Model
-    local sand=part(folder,"PurchasedDesertLand",Vector3.new(68,1,42),origin,Color3.fromRGB(190,157,100),Enum.Material.Sand)
-    sand.Transparency=1
-    local sign=part(folder,"DesertLandSign",Vector3.new(12,4,0.8),origin+Vector3.new(0,4,-18),Color3.fromRGB(95,70,45),Enum.Material.Wood)
-    sign.Transparency=1; label(sign,"DESERT DATA CAMPUS")
-    local landNode=part(folder,"LandOffice",Vector3.new(5,4,5),origin+Vector3.new(-25,2.5,0),Color3.fromRGB(95,75,48))
-    local architectNode=part(folder,"ArchitectOffice",Vector3.new(5,5,5),origin+Vector3.new(-12,3,0),Color3.fromRGB(70,90,125))
-    local crewNode=part(folder,"ConstructionOffice",Vector3.new(5,5,5),origin+Vector3.new(2,3,0),Color3.fromRGB(65,105,80))
-    label(landNode,"LAND OFFICE"); label(architectNode,"ARCHITECT"); label(crewNode,"BUILD CREW")
-    local landPrompt=prompt(landNode,"Purchase land ($250,000)","Desert expansion")
-    local architectPrompt=prompt(architectNode,"Hire architect ($50,000)","Design your data center")
-    local crewPrompt=prompt(crewNode,"Hire crew ($25,000)","Construction team")
-    local function visuals()
-        local owned=player:GetAttribute("DesertLandOwned")==true
-        sand.Transparency=owned and 0 or 1; sign.Transparency=owned and 0 or 1
-        landNode.Transparency=0; architectNode.Transparency=owned and 0 or 1; crewNode.Transparency=owned and 0 or 1
-        architectPrompt.Enabled=owned; crewPrompt.Enabled=owned
-    end
-    landPrompt.Triggered:Connect(function(who)
-        if who~=player or not AntiCheatService.ValidatePrompt(player,landPrompt,"BuyDesertLand",2) then return end
-        if (player:GetAttribute("NetworkStage") or 1)<4 or player:GetAttribute("DesertLandOwned")==true then return end
-        if not cash(player,Config.DesertLandCost) then return end
-        player:SetAttribute("DesertLandOwned",true); visuals()
-    end)
-    architectPrompt.Triggered:Connect(function(who)
-        if who~=player or not AntiCheatService.ValidatePrompt(player,architectPrompt,"HireArchitect",2) then return end
-        if player:GetAttribute("DesertLandOwned")~=true or player:GetAttribute("ArchitectHired")==true then return end
-        if not cash(player,Config.DesertArchitectCost) then return end
-        player:SetAttribute("ArchitectHired",true); architectPrompt.ActionText="ARCHITECT HIRED"
-    end)
-    local function buildDataCenter()
-        if folder:FindFirstChild("DesertDataCenter") then return end
-        local building=Instance.new("Model"); building.Name="DesertDataCenter"; building.Parent=folder
-        part(building,"Foundation",Vector3.new(42,1,28),origin+Vector3.new(0,1.5,0),Color3.fromRGB(30,40,55),Enum.Material.Metal)
-        part(building,"MainHall",Vector3.new(38,18,24),origin+Vector3.new(0,11,0),Color3.fromRGB(25,55,85),Enum.Material.Metal)
-        for rack=1,8 do
-            local x=-16+((rack-1)%4)*10
-            local z=-7+math.floor((rack-1)/4)*12
-            local server=part(building,"ServerRack_"..rack,Vector3.new(3,12,4),origin+Vector3.new(x,8,z),Color3.fromRGB(12,24,40),Enum.Material.Metal)
-            for led=1,5 do part(building,"RackLED",Vector3.new(2.4,0.18,0.15),server.Position+Vector3.new(0,-5+led*1.8,-2.08),Config.Colors.Cyan,Enum.Material.Neon) end
-        end
-        local roof=part(building,"Roof",Vector3.new(40,1,26),origin+Vector3.new(0,20.5,0),Color3.fromRGB(18,28,45),Enum.Material.Metal)
-        label(roof,"DESERT AI DATA CENTER • CONSTRUCTION COMPLETE")
-    end
-    local function startConstruction()
-        if player:GetAttribute("ConstructionInProgress")==true or player:GetAttribute("DesertDataCenterBuilt")==true then return end
-        player:SetAttribute("ConstructionInProgress",true)
-        player:SetAttribute("ConstructionProgress",0)
-        task.spawn(function()
-            for step=1,6 do
-                task.wait(Config.DesertConstructionSeconds/6)
-                if not player.Parent then return end
-                player:SetAttribute("ConstructionProgress",math.floor(step/6*100))
-            end
-            player:SetAttribute("ConstructionInProgress",false)
-            player:SetAttribute("DesertDataCenterBuilt",true)
-            buildDataCenter()
-        end)
-    end
-    crewPrompt.Triggered:Connect(function(who)
-        if who~=player or not AntiCheatService.ValidatePrompt(player,crewPrompt,"HireConstructionCrew",2) then return end
-        if player:GetAttribute("ArchitectHired")~=true then return end
-        if player:GetAttribute("ConstructionCrewHired")~=true then
-            if not cash(player,Config.ConstructionCrewCost) then return end
-            player:SetAttribute("ConstructionCrewHired",true)
-            crewPrompt.ActionText="CREW HIRED"
-        end
-        startConstruction()
-    end)
-    visuals()
-    if player:GetAttribute("ArchitectHired")==true then architectPrompt.ActionText="ARCHITECT HIRED" end
-    if player:GetAttribute("ConstructionCrewHired")==true then
-        crewPrompt.ActionText="CREW HIRED"
-        if player:GetAttribute("DesertDataCenterBuilt")==true then buildDataCenter() else startConstruction() end
-    end
-end
-
 function Expansion.BindPlayer(player: Player, plot)
     if bound[player] then return end
     bound[player]=true
@@ -310,7 +231,6 @@ function Expansion.BindPlayer(player: Player, plot)
             refreshLeaderboard(rows); task.wait(60)
         end
     end)
-    makeDesertSite(plot,player)
 end
 
 function Expansion.Release(player: Player)
