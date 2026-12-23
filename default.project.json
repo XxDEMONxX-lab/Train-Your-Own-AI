@@ -1,0 +1,26 @@
+{
+  "name": "BuildAnAIUltimate",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Services": {
+        "$path": "src/server/Services"
+      },
+      "Main": {
+        "$path": "src/server/Main.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MainClient": {
+          "$path": "src/client/Main.client.lua"
+        }
+      }
+    }
+  }
+}
