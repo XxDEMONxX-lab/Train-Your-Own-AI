@@ -17,6 +17,15 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Network stage follows AI Generation: Gen 1-2 = Stage 1, Gen 3-4 = Stage 2, Gen 5-6 = Stage 3, Gen 7-8 = Stage 4, Gen 9-10 = Stage 5.
 - Expansion routers are revealed in the plot as each stage unlocks.
 
+## Facility shop
+- A mobile Shop button opens a scrollable facility catalogue.
+- Mega Server Hall: Gen 3 + Stage 2.
+- Quantum Cooling Tower: Gen 5 + Stage 3.
+- Network Campus: Gen 7 + Stage 4.
+- Mega Data Center: Gen 9 + Stage 5.
+- Each purchase costs in-game cash, creates a large structure on the player's plot and adds production per second.
+- Purchases and progression requirements are validated on the server.
+
 ## Ten AI generations
 1. Basic Neural Core
 2. Adaptive Neural Network
