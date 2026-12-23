@@ -53,6 +53,7 @@ end
 
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
+    WorkerService.Release(player)
     ShopService.Release(player)
     PlotService.Release(player)
 end)
