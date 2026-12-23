@@ -16,7 +16,9 @@ local function refresh(player: Player)
     local stage = player:GetAttribute("NetworkStage") or 1
     local shopCount = player:GetAttribute("ShopPurchasedCount") or 0
     local capacity = Config.BasePowerCapacity + level * Config.PowerCapacityPerLevel + (stage - 1) * 12
+    local training = player:GetAttribute("AITraining") == true
     local demand = 8 + generation * 5 + workers * 2 + shopCount * 4
+    if training then demand += Config.TrainingPowerDemand end
     local efficiency = math.clamp(capacity / math.max(demand, 1), 0.25, 1)
     if player:GetAttribute("PowerTripped") == true then efficiency = 0.1 end
     local heat = player:GetAttribute("Heat") or Config.BaseHeat
@@ -25,6 +27,7 @@ local function refresh(player: Player)
     else
         heat += generation * 0.12
     end
+    if training then heat += Config.TrainingHeatPerTick end
     if player:GetAttribute("CoolingOnline") == true then
         heat -= Config.CoolingHeatReduction
     else
@@ -85,7 +88,7 @@ function EnergyService.BindPlayer(player: Player, plot)
         updatePrompt()
         refresh(player)
     end)
-    for _, key in ipairs({"PowerLevel","AIGeneration","WorkerCount","NetworkStage","ShopPurchasedCount","CoolingOnline"}) do
+    for _, key in ipairs({"PowerLevel","AIGeneration","WorkerCount","NetworkStage","ShopPurchasedCount","CoolingOnline","AITraining","PowerTripped"}) do
         player:GetAttributeChangedSignal(key):Connect(function() refresh(player) end)
     end
     refresh(player)
