@@ -298,7 +298,7 @@ local dcLoad = statCard(dataCenterPage, "COMPUTE LOAD", "0%", COLORS.Cyan)
 local dcThroughput = statCard(dataCenterPage, "AI COMPUTE THROUGHPUT", "0 TFLOPS", COLORS.Purple)
 local dcTraining = statCard(dataCenterPage, "LIVE TRAINING PROGRESS", "STANDBY • 0%", COLORS.Gold)
 local dcHint = makeCard(dataCenterPage, 86)
-local dcHintText = text(dcHint, "Unlock Generation 10 and Research Level 10 to activate the multi-floor data center. AI models train digitally on the GPU clusters; no physical robots are used.", 11, COLORS.White, false)
+local dcHintText = text(dcHint, "Reach Generation 9 to open the multi-floor Stage 5 data center. Generation 10 + Research Level 10 unlocks the Ultimate AI Core bonus. AI models train digitally on GPU clusters.", 11, COLORS.White, false)
 dcHintText.Position = UDim2.fromOffset(11, 12)
 dcHintText.Size = UDim2.new(1, -22, 0, 62)
 
@@ -732,14 +732,14 @@ local function updateStats()
     statsResearch.Text = tostring(attributeNumber("UpgradeLevel", 0)) .. " / " .. tostring(Config.MaxUpgradeLevel)
     statsNetwork.Text = tostring(ports) .. " PORTS  •  " .. tostring(routers) .. " ROUTER(S)"
     statsFacility.Text = "STAGE " .. tostring(stage)
-    local dcUnlocked = player:GetAttribute("DataCenterUnlocked") == true
+    local dcUnlocked = stage >= 5
     local serverRacks = attributeNumber("DataCenterServerRacksOnline", 0)
     local gpuClusters = attributeNumber("DataCenterGPUClustersOnline", 0)
     local storageUsed = attributeNumber("DataCenterStorageUsedTB", 0)
     local computeLoad = attributeNumber("DataCenterComputeLoad", 0)
     local throughput = attributeNumber("DataCenterThroughputTFLOPS", 0)
     local trainingProgress = attributeNumber("AITrainingProgress", 0)
-    dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED"
+    dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED • STAGE 5"
     dcRacks.Text = tostring(serverRacks) .. " / " .. tostring(Config.DataCenterServerRacks)
     dcGpu.Text = tostring(gpuClusters) .. " / " .. tostring(Config.DataCenterGPUClusters)
     dcStorage.Text = tostring(storageUsed) .. " / " .. tostring(Config.DataCenterStorageCapacityTB) .. " TB"
