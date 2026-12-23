@@ -1,5 +1,5 @@
 --!strict
--- Train Your Own AI | UI Version 4.0
+-- Train Your Own AI | UI Version 6.0
 -- Mobile-first management interface. Gameplay remains server-authoritative.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,6 +38,7 @@ local scale = Instance.new("UIScale")
 scale.Name = "ResponsiveScale"
 scale.Parent = gui
 local currentScale = 1
+local animationsEnabled = true
 
 local function updateScale()
     local camera = workspace.CurrentCamera
@@ -93,10 +94,12 @@ local function button(parent: Instance, value: string, color: Color3, height: nu
     b.Parent = parent
     round(b, 11)
     b.Activated:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.08), {BackgroundTransparency = 0.22}):Play()
-        task.delay(0.1, function()
-            if b.Parent then TweenService:Create(b, TweenInfo.new(0.12), {BackgroundTransparency = 0}):Play() end
-        end)
+        if animationsEnabled then
+            TweenService:Create(b, TweenInfo.new(0.08), {BackgroundTransparency = 0.22}):Play()
+            task.delay(0.1, function()
+                if b.Parent then TweenService:Create(b, TweenInfo.new(0.12), {BackgroundTransparency = 0}):Play() end
+            end)
+        end
     end)
     return b
 end
@@ -132,7 +135,7 @@ top.Parent = gui
 round(top, 15)
 outline(top, COLORS.Cyan, 0.72)
 
-local brand = text(top, "BUILD AN AI: ULTIMATE", 13, COLORS.Cyan, true)
+local brand = text(top, "TRAIN YOUR OWN AI", 13, COLORS.Cyan, true)
 brand.Position = UDim2.fromOffset(13, 7)
 brand.Size = UDim2.new(1, -26, 0, 18)
 local cashLabel = text(top, "$500", 19, COLORS.White, true)
@@ -218,6 +221,39 @@ local powerValue = statCard(homePage, "POWER LOAD", "0 / 0", COLORS.Green)
 local heatValue = statCard(homePage, "THERMAL STATUS", "8%  •  NORMAL", COLORS.Green)
 local suppliesValue = statCard(homePage, "INVENTORY", "COMPUTE 0  •  CABLE 0  •  COOL 0", COLORS.White)
 
+-- Command-center model overview and live training progress.
+local modelOverview = makeCard(homePage, 104)
+local modelOverviewTitle = text(modelOverview, "YOUR AI MODEL", 10, COLORS.Cyan, true)
+modelOverviewTitle.Position = UDim2.fromOffset(11, 8)
+modelOverviewTitle.Size = UDim2.new(1, -22, 0, 16)
+local modelOverviewName = text(modelOverview, "BestAI  •  GENERATION 1", 15, COLORS.White, true)
+modelOverviewName.Position = UDim2.fromOffset(11, 27)
+modelOverviewName.Size = UDim2.new(1, -22, 0, 22)
+local modelOverviewMetrics = text(modelOverview, "QUALITY 0  •  DATASET 100  •  SERVER 100%", 10, COLORS.Muted, false)
+modelOverviewMetrics.Position = UDim2.fromOffset(11, 52)
+modelOverviewMetrics.Size = UDim2.new(1, -22, 0, 17)
+local homeProgressBack = Instance.new("Frame")
+homeProgressBack.Position = UDim2.fromOffset(11, 77)
+homeProgressBack.Size = UDim2.new(1, -22, 0, 10)
+homeProgressBack.BackgroundColor3 = COLORS.Surface3
+homeProgressBack.BorderSizePixel = 0
+homeProgressBack.Parent = modelOverview
+round(homeProgressBack, 6)
+local homeProgressFill = Instance.new("Frame")
+homeProgressFill.Size = UDim2.fromScale(0, 1)
+homeProgressFill.BackgroundColor3 = COLORS.Cyan
+homeProgressFill.BorderSizePixel = 0
+homeProgressFill.Parent = homeProgressBack
+round(homeProgressFill, 6)
+
+local dailyPreview = makeCard(homePage, 62)
+local dailyPreviewTitle = text(dailyPreview, "DAILY REWARDS", 10, COLORS.Gold, true)
+dailyPreviewTitle.Position = UDim2.fromOffset(11, 8)
+dailyPreviewTitle.Size = UDim2.new(1, -22, 0, 16)
+local dailyPreviewText = text(dailyPreview, "Daily claim rewards are not enabled yet.", 11, COLORS.Muted, false)
+dailyPreviewText.Position = UDim2.fromOffset(11, 29)
+dailyPreviewText.Size = UDim2.new(1, -22, 0, 22)
+
 local homeNote = makeCard(homePage, 68)
 local noteTitle = text(homeNote, "FACILITY STATUS", 10, COLORS.Cyan, true)
 noteTitle.Position = UDim2.fromOffset(11, 8)
@@ -234,6 +270,16 @@ local buildCooling = statCard(buildPage, "COOLING SYSTEM", "OFFLINE", COLORS.Gol
 local buildHardware = statCard(buildPage, "MANUAL HARDWARE", "0 / 5 INSTALLED", COLORS.Gold)
 local buildPatchLinks = statCard(buildPage, "PATCH CABLE ROUTING", "0 / 4 CONNECTED", COLORS.Cyan)
 local buildBreaker = statCard(buildPage, "MAIN CIRCUIT BREAKER", "ONLINE", COLORS.Green)
+local buildDiagnostics = makeCard(buildPage, 80)
+local buildDiagnosticsTitle = text(buildDiagnostics, "SYSTEM READINESS", 10, COLORS.Cyan, true)
+buildDiagnosticsTitle.Position = UDim2.fromOffset(11, 8)
+buildDiagnosticsTitle.Size = UDim2.new(1, -22, 0, 16)
+local buildDiagnosticsValue = text(buildDiagnostics, "ASSEMBLY 0/5  •  LINKS 0/4", 11, COLORS.White, true)
+buildDiagnosticsValue.Position = UDim2.fromOffset(11, 29)
+buildDiagnosticsValue.Size = UDim2.new(1, -22, 0, 18)
+local buildDiagnosticsHint = text(buildDiagnostics, "Complete hardware and cable setup before training.", 10, COLORS.Muted, false)
+buildDiagnosticsHint.Position = UDim2.fromOffset(11, 51)
+buildDiagnosticsHint.Size = UDim2.new(1, -22, 0, 20)
 local buildBenchmark = statCard(buildPage, "LATEST AI BENCHMARK", "NOT TESTED", COLORS.Purple)
 local buildHint = makeCard(buildPage, 92)
 local buildHintTitle = text(buildHint, "INFRASTRUCTURE CONTROL", 11, COLORS.Cyan, true)
@@ -247,6 +293,27 @@ buildHintText.Size = UDim2.new(1, -22, 0, 51)
 local researchGen = statCard(researchPage, "CURRENT AI GENERATION", "1 / 10", COLORS.Gold)
 local researchTraining = statCard(researchPage, "TRAINING PROCESS", "STANDBY", COLORS.Purple)
 local researchModules = statCard(researchPage, "AVAILABLE COMPUTE MODULES", "0", COLORS.Cyan)
+local trainingProgressCard = makeCard(researchPage, 78)
+local trainingProgressTitle = text(trainingProgressCard, "LIVE TRAINING PROGRESS", 10, COLORS.Cyan, true)
+trainingProgressTitle.Position = UDim2.fromOffset(11, 8)
+trainingProgressTitle.Size = UDim2.new(1, -22, 0, 16)
+local trainingProgressValue = text(trainingProgressCard, "0%", 13, COLORS.White, true)
+trainingProgressValue.Position = UDim2.new(1, -54, 0, 7)
+trainingProgressValue.Size = UDim2.fromOffset(43, 18)
+trainingProgressValue.TextXAlignment = Enum.TextXAlignment.Right
+local trainingProgressBack = Instance.new("Frame")
+trainingProgressBack.Position = UDim2.fromOffset(11, 39)
+trainingProgressBack.Size = UDim2.new(1, -22, 0, 12)
+trainingProgressBack.BackgroundColor3 = COLORS.Surface3
+trainingProgressBack.BorderSizePixel = 0
+trainingProgressBack.Parent = trainingProgressCard
+round(trainingProgressBack, 6)
+local trainingProgressFill = Instance.new("Frame")
+trainingProgressFill.Size = UDim2.fromScale(0, 1)
+trainingProgressFill.BackgroundColor3 = COLORS.Purple
+trainingProgressFill.BorderSizePixel = 0
+trainingProgressFill.Parent = trainingProgressBack
+round(trainingProgressFill, 6)
 local researchHint = makeCard(researchPage, 88)
 local researchHintTitle = text(researchHint, "RESEARCH CONSOLE", 11, COLORS.Cyan, true)
 researchHintTitle.Position = UDim2.fromOffset(11, 9)
@@ -298,6 +365,8 @@ local dcStorage = statCard(dataCenterPage, "MODEL STORAGE", "0 / 5000 TB", COLOR
 local dcLoad = statCard(dataCenterPage, "COMPUTE LOAD", "0%", COLORS.Cyan)
 local dcThroughput = statCard(dataCenterPage, "AI COMPUTE THROUGHPUT", "0 TFLOPS", COLORS.Purple)
 local dcTraining = statCard(dataCenterPage, "LIVE TRAINING PROGRESS", "STANDBY • 0%", COLORS.Gold)
+local dcHealth = statCard(dataCenterPage, "SERVER HEALTH", "100%", COLORS.Green)
+local dcDataset = statCard(dataCenterPage, "DATASET QUALITY", "50", COLORS.Cyan)
 local dcHint = makeCard(dataCenterPage, 86)
 local dcHintText = text(dcHint, "Reach Generation 9 to open the multi-floor Stage 5 data center. Generation 10 + Research Level 10 unlocks the Ultimate AI Core bonus. AI models train digitally on GPU clusters.", 11, COLORS.White, false)
 dcHintText.Position = UDim2.fromOffset(11, 12)
@@ -333,6 +402,28 @@ for index, definition in ipairs(achievementDefinitions) do
     statusLabel.TextXAlignment = Enum.TextXAlignment.Right
     achievementCards[definition.Id] = statusLabel
 end
+
+local notificationHistoryCard = makeCard(settingsPage, 74)
+local notificationHistoryTitle = text(notificationHistoryCard, "NOTIFICATION CENTER", 11, COLORS.Cyan, true)
+notificationHistoryTitle.Position = UDim2.fromOffset(11, 8)
+notificationHistoryTitle.Size = UDim2.new(1, -22, 0, 18)
+local notificationHistoryValue = text(notificationHistoryCard, "No recent notifications.", 10, COLORS.Muted, false)
+notificationHistoryValue.Position = UDim2.fromOffset(11, 31)
+notificationHistoryValue.Size = UDim2.new(1, -22, 0, 32)
+
+local animationCard = makeCard(settingsPage, 58)
+local animationLabel = text(animationCard, "UI ANIMATIONS  •  ON", 11, COLORS.White, true)
+animationLabel.Position = UDim2.fromOffset(11, 17)
+animationLabel.Size = UDim2.new(0.62, -11, 0, 20)
+local animationToggle = button(animationCard, "ON", COLORS.Green, 30)
+animationToggle.Position = UDim2.new(0.72, 0, 0, 13)
+animationToggle.Size = UDim2.new(0.24, -4, 0, 32)
+animationToggle.Activated:Connect(function()
+    animationsEnabled = not animationsEnabled
+    animationLabel.Text = "UI ANIMATIONS  •  " .. (animationsEnabled and "ON" or "OFF")
+    animationToggle.Text = animationsEnabled and "ON" or "OFF"
+    animationToggle.BackgroundColor3 = animationsEnabled and COLORS.Green or COLORS.Surface3
+end)
 
 local settingsDescription = makeCard(settingsPage, 70)
 local settingsDescriptionText = text(settingsDescription, "DISPLAY SETTINGS", 11, COLORS.Cyan, true)
@@ -535,10 +626,15 @@ toast.Parent = gui
 round(toast, 10)
 outline(toast, COLORS.Cyan, 0.5)
 local toastToken = 0
+local notificationHistory: {string} = {}
 notify = function(message: string, success: boolean?)
     toastToken += 1
     local token = toastToken
     toast.Text = message
+    table.insert(notificationHistory, 1, message)
+    while #notificationHistory > 5 do table.remove(notificationHistory) end
+    notificationHistoryValue.Text = table.concat(notificationHistory, "\\n")
+    notificationHistoryValue.TextColor3 = success == false and COLORS.Red or COLORS.Muted
     toast.TextColor3 = success == false and COLORS.Red or COLORS.White
     toast.Visible = true
     toast.BackgroundTransparency = 0.05
@@ -744,6 +840,18 @@ local function updateStats()
     local throughput = attributeNumber("DataCenterThroughputTFLOPS", 0)
     local trainingProgress = attributeNumber("AITrainingProgress", 0)
     local modelName = player:GetAttribute("ModelName") or "BestAI"
+    local trainingProgressValueNumber = math.clamp(attributeNumber("AITrainingProgress", 0), 0, 100)
+    local modelQualityValue = attributeNumber("ModelQuality", 0)
+    local datasetSizeValue = attributeNumber("DatasetSize", 100)
+    local datasetQualityValue = attributeNumber("DatasetQuality", 50)
+    local serverHealthValue = attributeNumber("ServerHealth", 100)
+    modelOverviewName.Text = tostring(modelName) .. "  •  GENERATION " .. tostring(generation)
+    modelOverviewMetrics.Text = "QUALITY " .. tostring(modelQualityValue) .. "  •  DATA " .. tostring(datasetSizeValue) .. "  •  SERVER " .. tostring(serverHealthValue) .. "%"
+    homeProgressFill.Size = UDim2.fromScale(trainingProgressValueNumber / 100, 1)
+    trainingProgressValue.Text = tostring(math.floor(trainingProgressValueNumber)) .. "%"
+    trainingProgressFill.Size = UDim2.fromScale(trainingProgressValueNumber / 100, 1)
+    buildDiagnosticsValue.Text = "ASSEMBLY " .. tostring(installed) .. "/5  •  LINKS " .. tostring(patchLinks) .. "/4"
+    buildDiagnosticsHint.Text = (installed == 5 and patchLinks == 4 and linked and cooled) and "Infrastructure is ready for AI training." or "Complete hardware, patch links, main cable and cooling."
     local modelQuality = attributeNumber("ModelQuality", 0)
     local datasetSize = attributeNumber("DatasetSize", 100)
     local datasetQuality = attributeNumber("DatasetQuality", 50)
@@ -762,6 +870,9 @@ local function updateStats()
     dcLoad.Text = tostring(computeLoad) .. "%"
     dcThroughput.Text = tostring(throughput) .. " TFLOPS"
     dcTraining.Text = training and ("TRAINING • " .. tostring(trainingProgress) .. "%") or "STANDBY • " .. tostring(trainingProgress) .. "%"
+    dcHealth.Text = tostring(serverHealth) .. "%"
+    dcHealth.TextColor3 = serverHealth < 30 and COLORS.Red or (serverHealth < 60 and COLORS.Gold or COLORS.Green)
+    dcDataset.Text = tostring(datasetQuality) .. " / 100"
     for _, definition in ipairs(achievementDefinitions) do
         local status = achievementCards[definition.Id]
         local unlocked = definition.Check()
@@ -779,7 +890,7 @@ local attributeKeys = {
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
     "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
-    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "ActiveContract", "ContractProgress",
+    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "ActiveContract", "ContractProgress", "AITrainingProgress",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
@@ -873,4 +984,52 @@ if not player:GetAttribute("ModelNameConfirmed") then
         if not player:GetAttribute("ModelNameConfirmed") then setupOverlay.Visible = true end
     end)
 end
-print("Train Your Own AI UI Version 5.0 loaded.")
+-- First-time guided tour: client-side guidance only; it does not grant items or alter progression.
+local tutorialOverlay = Instance.new("Frame")
+tutorialOverlay.Name = "FacilityTutorial"
+tutorialOverlay.Size = UDim2.fromScale(1, 1)
+tutorialOverlay.BackgroundColor3 = Color3.new(0, 0, 0)
+tutorialOverlay.BackgroundTransparency = 0.25
+tutorialOverlay.Visible = false
+tutorialOverlay.ZIndex = 60
+tutorialOverlay.Parent = gui
+local tutorialCard = Instance.new("Frame")
+tutorialCard.AnchorPoint = Vector2.new(0.5, 0.5)
+tutorialCard.Position = UDim2.fromScale(0.5, 0.5)
+tutorialCard.Size = UDim2.new(1, -38, 0, 220)
+tutorialCard.BackgroundColor3 = COLORS.Surface
+tutorialCard.BorderSizePixel = 0
+tutorialCard.ZIndex = 61
+tutorialCard.Parent = tutorialOverlay
+round(tutorialCard, 16)
+outline(tutorialCard, COLORS.Cyan, 0.2)
+local tutorialTitle = text(tutorialCard, "WELCOME TO YOUR AI FACILITY", 15, COLORS.Cyan, true)
+tutorialTitle.Position = UDim2.fromOffset(15, 14)
+tutorialTitle.Size = UDim2.new(1, -30, 0, 24)
+tutorialTitle.ZIndex = 62
+local tutorialBody = text(tutorialCard, "1. Build your computer hardware.\\n2. Connect power, data and cooling.\\n3. Gather compute modules and datasets.\\n4. Train your one AI model through 10 generations.\\n5. Expand into the ultimate data center.", 11, COLORS.White, false)
+tutorialBody.Position = UDim2.fromOffset(15, 48)
+tutorialBody.Size = UDim2.new(1, -30, 0, 112)
+tutorialBody.ZIndex = 62
+local tutorialClose = button(tutorialCard, "LET'S BUILD", COLORS.Blue, 38)
+tutorialClose.Position = UDim2.new(0, 15, 1, -52)
+tutorialClose.Size = UDim2.new(1, -30, 0, 38)
+tutorialClose.ZIndex = 62
+tutorialClose.Activated:Connect(function() tutorialOverlay.Visible = false end)
+
+local tutorialShown = false
+local function showTutorial()
+    if tutorialShown then return end
+    tutorialShown = true
+    tutorialOverlay.Visible = true
+end
+modelSetupRemote.OnClientEvent:Connect(function(kind)
+    if kind == "Saved" then
+        task.delay(0.6, showTutorial)
+    end
+end)
+if player:GetAttribute("ModelNameConfirmed") then
+    task.delay(1.5, showTutorial)
+end
+
+print("Train Your Own AI UI Version 6.0 loaded.")
