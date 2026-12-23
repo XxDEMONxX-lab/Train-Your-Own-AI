@@ -52,6 +52,32 @@ function InfrastructureService.BindPlayer(player: Player, plot)
     end)
     local function update()
         refreshProduction(player)
+
+        -- Derive one of five network stages from AI generation.
+        local generation = player:GetAttribute("AIGeneration") or 1
+        local networkStage = 1
+        local routerCount = 1
+        for stageIndex, stageInfo in ipairs(Config.NetworkStages) do
+            if generation >= stageInfo.MinGeneration and generation <= stageInfo.MaxGeneration then
+                networkStage = stageIndex
+                routerCount = stageInfo.RouterCount
+                break
+            end
+        end
+        player:SetAttribute("NetworkStage", networkStage)
+        player:SetAttribute("RouterCount", routerCount)
+        player:SetAttribute("RouterPortsPerRouter", Config.NetworkPortsPerRouter)
+        player:SetAttribute("TotalRouterPorts", routerCount * Config.NetworkPortsPerRouter)
+        if plot.RouterUnits then
+            for routerIndex, routerModel in ipairs(plot.RouterUnits) do
+                local active = routerIndex <= routerCount
+                routerModel:SetAttribute("Active", active)
+                for _, item in ipairs(routerModel:GetDescendants()) do
+                    if item:IsA("BasePart") then item.Transparency = active and 0 or 1 end
+                end
+            end
+        end
+
         if player:GetAttribute("AIGeneration") == Config.MaxAIGeneration
             and (player:GetAttribute("UpgradeLevel") or 0) >= Config.MaxUpgradeLevel then
             player:SetAttribute("DataCenterUnlocked", true)
