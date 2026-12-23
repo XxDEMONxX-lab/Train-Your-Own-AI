@@ -68,7 +68,9 @@ function DataService.SetOwnedShopItems(player: Player, ids: {string})
     if data then data.ShopPurchased = table.clone(ids) end
 end
 function DataService.SavePlayer(player: Player): boolean
-    if not player.Parent or saving[player] or loadSucceeded[player] ~= true then return false end
+    if not player.Parent or loadSucceeded[player] ~= true then return false end
+    while saving[player] do task.wait(0.05) end
+    if not player.Parent then return false end
     local data = cache[player]
     if not data then return false end
     saving[player] = true
@@ -102,6 +104,7 @@ function DataService.SavePlayer(player: Player): boolean
     return true
 end
 function DataService.ReleasePlayer(player: Player)
+    while saving[player] do task.wait(0.05) end
     DataService.SavePlayer(player)
     cache[player] = nil
     loadSucceeded[player] = nil
