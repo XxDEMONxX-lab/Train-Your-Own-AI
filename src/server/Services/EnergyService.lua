@@ -18,6 +18,7 @@ local function refresh(player: Player)
     local capacity = Config.BasePowerCapacity + level * Config.PowerCapacityPerLevel + (stage - 1) * 12
     local demand = 8 + generation * 5 + workers * 2 + shopCount * 4
     local efficiency = math.clamp(capacity / math.max(demand, 1), 0.25, 1)
+    if player:GetAttribute("PowerTripped") == true then efficiency = 0.1 end
     local heat = player:GetAttribute("Heat") or Config.BaseHeat
     if demand > capacity then
         heat += ((demand - capacity) / math.max(capacity, 1)) * Config.HeatPerPowerDeficit
@@ -34,6 +35,7 @@ local function refresh(player: Player)
     if heat >= Config.OverheatThreshold then overheated = true end
     if heat <= Config.OverheatThreshold - 25 then overheated = false end
     if overheated then efficiency = math.min(efficiency, 0.35) end
+    if player:GetAttribute("PowerTripped") == true then efficiency = 0.1 end
     player:SetAttribute("PowerCapacity", capacity)
     player:SetAttribute("PowerDemand", demand)
     player:SetAttribute("PowerEfficiency", efficiency)
