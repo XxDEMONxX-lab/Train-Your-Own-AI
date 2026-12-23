@@ -83,7 +83,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
                 for _, part in ipairs(stageModel:GetDescendants()) do
                     if part:IsA("BasePart") then
                         part.Transparency = visible and (part.Name == "GlazedFacade" and 0.35 or 0) or 1
-                        part.CanCollide = visible and part.Name == "MainBuilding"
+                        part.CanCollide = visible and part.Name ~= "GlazedFacade" and part.Name ~= "BuildingSign"
                     elseif part:IsA("BillboardGui") then
                         part.Enabled = visible
                     end
