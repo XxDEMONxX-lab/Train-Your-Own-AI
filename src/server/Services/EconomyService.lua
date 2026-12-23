@@ -7,20 +7,34 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 
 local EconomyService = {}
 
-function EconomyService.SetupPlayer(player: Player)
+function EconomyService.SetupPlayer(player: Player, savedData)
     if player:FindFirstChild("leaderstats") then return end
     local leaderstats = Instance.new("Folder")
     leaderstats.Name = "leaderstats"
     leaderstats.Parent = player
     local cash = Instance.new("IntValue")
     cash.Name = "Cash"
-    cash.Value = Config.StartingCash
+    cash.Value = savedData and savedData.Cash or Config.StartingCash
     cash.Parent = leaderstats
-    player:SetAttribute("Production", Config.StartingProduction)
-    player:SetAttribute("UpgradeLevel", 0)
-    player:SetAttribute("WorkerCount", 0)
-    player:SetAttribute("DataCenterUnlocked", false)
+    local upgrades = savedData and savedData.UpgradeLevel or 0
+    local workers = savedData and savedData.WorkerCount or 0
+    local generation = savedData and savedData.AIGeneration or 1
+    player:SetAttribute("UpgradeLevel", upgrades)
+    player:SetAttribute("WorkerCount", workers)
+    player:SetAttribute("AIGeneration", generation)
+    player:SetAttribute("ComputeModules", savedData and savedData.ComputeModules or 0)
+    player:SetAttribute("CableSpools", savedData and savedData.CableSpools or 0)
+    player:SetAttribute("CoolingUnits", savedData and savedData.CoolingUnits or 0)
+    player:SetAttribute("CablesConnected", savedData and savedData.CablesConnected == true or false)
+    player:SetAttribute("CoolingOnline", savedData and savedData.CoolingOnline == true or false)
+    player:SetAttribute("DataCenterUnlocked", savedData and savedData.DataCenterUnlocked == true or false)
+    player:SetAttribute("ShopProductionBonus", 0)
+    player:SetAttribute("ShopPurchasedCount", 0)
     player:SetAttribute("ManualOperations", 0)
+    local base = Config.StartingProduction + upgrades * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+    local multiplier = 1 + (generation - 1) * Config.GenerationProductionBonus
+    local dcMultiplier = player:GetAttribute("DataCenterUnlocked") and Config.DataCenterProductionMultiplier or 1
+    player:SetAttribute("Production", math.floor(base * multiplier * dcMultiplier))
 end
 
 function EconomyService.GetCash(player: Player): IntValue?
