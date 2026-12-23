@@ -200,6 +200,8 @@ local function updateCash()
 end
 local function updateStats()
     local production = player:GetAttribute("Production") or Config.StartingProduction
+    local efficiency = player:GetAttribute("PowerEfficiency") or 1
+    local effectiveProduction = math.floor(production * efficiency)
     local gen = player:GetAttribute("AIGeneration") or 1
     local workers = player:GetAttribute("WorkerCount") or 0
     local compute = player:GetAttribute("ComputeModules") or 0
@@ -216,7 +218,7 @@ local function updateStats()
     local demand = player:GetAttribute("PowerDemand") or 0
     local heat = math.floor(player:GetAttribute("Heat") or 0)
     local overheated = player:GetAttribute("Overheated") == true
-    outputLabel.Text = "OUTPUT  +" .. tostring(production) .. " / SEC"
+    outputLabel.Text = "OUTPUT  +" .. tostring(effectiveProduction) .. " / SEC"
     genLabel.Text = "AI GENERATION  " .. tostring(gen) .. " / 10"
     workerLabel.Text = "WORKERS  " .. tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
     suppliesLabel.Text = "COMPUTE " .. compute .. " | CABLE " .. cables .. " | COOL " .. cooling
