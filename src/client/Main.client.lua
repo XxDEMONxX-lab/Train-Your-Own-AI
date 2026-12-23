@@ -6,6 +6,17 @@ local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local gui = Instance.new("ScreenGui")
 gui.Name = "AIUltimateHUD"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.Parent = player:WaitForChild("PlayerGui")
+local uiScale = Instance.new("UIScale")
+uiScale.Name = "ResponsiveScale"
+uiScale.Parent = gui
+local function updateResponsiveScale()
+    local camera = workspace.CurrentCamera
+    if camera then uiScale.Scale = math.clamp(camera.ViewportSize.X / 420, 0.82, 1.12) end
+end
+updateResponsiveScale()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveScale)
+end
 local function corner(parent: Instance, radius: number)
     local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, radius); c.Parent = parent
 end
@@ -18,7 +29,7 @@ local function label(parent: Instance, name: string, value: string, y: number, h
     return item
 end
 local panel = Instance.new("Frame")
-panel.Name = "Dashboard"; panel.Position = UDim2.fromOffset(12, 12); panel.Size = UDim2.fromOffset(270, 208)
+panel.Name = "Dashboard"; panel.Position = UDim2.fromOffset(12, 12); panel.Size = UDim2.fromOffset(286, 230)
 panel.BackgroundColor3 = Config.Colors.Panel; panel.BackgroundTransparency = 0.05; panel.BorderSizePixel = 0; panel.Parent = gui
 corner(panel, 15)
 local stroke = Instance.new("UIStroke"); stroke.Color = Config.Colors.Cyan; stroke.Transparency = 0.3; stroke.Parent = panel
@@ -35,7 +46,7 @@ local facilityLabel = label(panel,"Facility","FACILITY / LABORATORY",182,17,10,C
 local shopButton = Instance.new("TextButton")
 shopButton.Name = "ShopButton"
 shopButton.Size = UDim2.fromOffset(112, 44)
-shopButton.Position = UDim2.new(1, -124, 0, 230)
+shopButton.Position = UDim2.new(1, -124, 0, 250)
 shopButton.BackgroundColor3 = Config.Colors.Purple
 shopButton.Text = "SHOP  +"
 shopButton.TextColor3 = Config.Colors.White
@@ -196,6 +207,9 @@ local function updateStats()
     local cooled = player:GetAttribute("CoolingOnline") == true
     local busy = player:GetAttribute("AITraining") == true
     local dc = player:GetAttribute("DataCenterUnlocked") == true
+    local stage = player:GetAttribute("NetworkStage") or 1
+    local routers = player:GetAttribute("RouterCount") or 1
+    local ports = player:GetAttribute("TotalRouterPorts") or 10
     outputLabel.Text = "OUTPUT  +" .. tostring(production) .. " / SEC"
     genLabel.Text = "AI GENERATION  " .. tostring(gen) .. " / 10"
     workerLabel.Text = "WORKERS  " .. tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
@@ -204,6 +218,7 @@ local function updateStats()
     linkLabel.TextColor3 = linked and Config.Colors.Cyan or Config.Colors.Muted
     trainingLabel.Text = busy and "AI TRAINING / RUNNING" or "AI TRAINING / STANDBY"
     facilityLabel.Text = dc and "ULTIMATE AI DATA CENTER" or "FACILITY / RESEARCH LAB"
+    networkLabel.Text = "NETWORK STAGE " .. stage .. "/5 | " .. routers .. " ROUTERS | " .. ports .. " PORTS"
 end
 task.spawn(function()
     local stats = player:WaitForChild("leaderstats",20)
@@ -211,7 +226,7 @@ task.spawn(function()
     local cash = stats:WaitForChild("Cash",20)
     if cash and cash:IsA("IntValue") then updateCash(); cash:GetPropertyChangedSignal("Value"):Connect(updateCash) end
 end)
-for _, key in ipairs({"Production","AIGeneration","WorkerCount","ComputeModules","CableSpools","CoolingUnits","CablesConnected","CoolingOnline","AITraining","DataCenterUnlocked"}) do
+for _, key in ipairs({"Production","AIGeneration","WorkerCount","ComputeModules","CableSpools","CoolingUnits","CablesConnected","CoolingOnline","AITraining","DataCenterUnlocked","NetworkStage","RouterCount","TotalRouterPorts"}) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
 end
 updateStats()
