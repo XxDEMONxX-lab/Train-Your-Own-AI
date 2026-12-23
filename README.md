@@ -1,6 +1,6 @@
-# Build an AI: Ultimate — UI Version 4.0 + Gameplay Expansion
+# Train Your Own AI — UI Version 4.0 + Gameplay Expansion
 
-A Roblox AI research, manufacturing and data-center simulator built with Luau.
+A Roblox computer-building, AI-training and data-center tycoon simulator built with Luau.
 
 ## Version 2.0 foundation
 - Server-side DataStore persistence using the `BuildAnAIUltimate_PlayerData_v2` store.
