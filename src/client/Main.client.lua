@@ -42,6 +42,8 @@ local suppliesLabel = label(panel,"Supplies","COMPUTE 0 | CABLE 0 | COOL 0",122,
 local linkLabel = label(panel,"Link","INFRASTRUCTURE / OFFLINE",142,17,10,Config.Colors.Muted)
 local trainingLabel = label(panel,"Training","TRAINING / STANDBY",162,17,10,Config.Colors.Purple)
 local facilityLabel = label(panel,"Facility","FACILITY / LABORATORY",182,17,10,Config.Colors.Gold)
+local networkLabel = label(panel,"Network","NETWORK STAGE 1/5 | 1 ROUTER | 10 PORTS",202,17,9,Config.Colors.Cyan)
+local powerLabel = label(panel,"Power","POWER 0/0 | HEAT 8%",220,17,9,Config.Colors.Gold)
 -- Shop access button and scrollable mobile-friendly catalogue.
 local shopButton = Instance.new("TextButton")
 shopButton.Name = "ShopButton"
@@ -210,6 +212,10 @@ local function updateStats()
     local stage = player:GetAttribute("NetworkStage") or 1
     local routers = player:GetAttribute("RouterCount") or 1
     local ports = player:GetAttribute("TotalRouterPorts") or 10
+    local capacity = player:GetAttribute("PowerCapacity") or 0
+    local demand = player:GetAttribute("PowerDemand") or 0
+    local heat = math.floor(player:GetAttribute("Heat") or 0)
+    local overheated = player:GetAttribute("Overheated") == true
     outputLabel.Text = "OUTPUT  +" .. tostring(production) .. " / SEC"
     genLabel.Text = "AI GENERATION  " .. tostring(gen) .. " / 10"
     workerLabel.Text = "WORKERS  " .. tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
@@ -219,6 +225,8 @@ local function updateStats()
     trainingLabel.Text = busy and "AI TRAINING / RUNNING" or "AI TRAINING / STANDBY"
     facilityLabel.Text = dc and "ULTIMATE AI DATA CENTER" or "FACILITY / RESEARCH LAB"
     networkLabel.Text = "NETWORK STAGE " .. stage .. "/5 | " .. routers .. " ROUTERS | " .. ports .. " PORTS"
+    powerLabel.Text = (overheated and "OVERHEATED  /  " or "POWER  ") .. demand .. "/" .. capacity .. " | HEAT " .. heat .. "%"
+    powerLabel.TextColor3 = overheated and Color3.fromRGB(255, 75, 75) or (heat >= 75 and Config.Colors.Gold or Config.Colors.Cyan)
 end
 task.spawn(function()
     local stats = player:WaitForChild("leaderstats",20)
@@ -226,7 +234,7 @@ task.spawn(function()
     local cash = stats:WaitForChild("Cash",20)
     if cash and cash:IsA("IntValue") then updateCash(); cash:GetPropertyChangedSignal("Value"):Connect(updateCash) end
 end)
-for _, key in ipairs({"Production","AIGeneration","WorkerCount","ComputeModules","CableSpools","CoolingUnits","CablesConnected","CoolingOnline","AITraining","DataCenterUnlocked","NetworkStage","RouterCount","TotalRouterPorts"}) do
+for _, key in ipairs({"Production","AIGeneration","WorkerCount","ComputeModules","CableSpools","CoolingUnits","CablesConnected","CoolingOnline","AITraining","DataCenterUnlocked","NetworkStage","RouterCount","TotalRouterPorts","PowerCapacity","PowerDemand","Heat","Overheated","PowerEfficiency"}) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
 end
 updateStats()
