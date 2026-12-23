@@ -1,14 +1,11 @@
 --!strict
--- Generates laboratory plots and assigns one to each player.
+-- Generates premium laboratory plots and their interaction stations.
 
-local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 
 local PlotService = {}
-
 local plotsFolder: Folder
 local plots = {}
 local playerPlots: {[Player]: number} = {}
@@ -31,16 +28,16 @@ end
 local function addLabel(part: BasePart, text: string)
     local gui = Instance.new("BillboardGui")
     gui.Name = "WorldLabel"
-    gui.Size = UDim2.fromOffset(160, 34)
-    gui.StudsOffset = Vector3.new(0, 2.5, 0)
-    gui.MaxDistance = 65
+    gui.Size = UDim2.fromOffset(190, 38)
+    gui.StudsOffset = Vector3.new(0, 3.2, 0)
+    gui.MaxDistance = 85
     gui.AlwaysOnTop = false
     gui.Parent = part
 
     local label = Instance.new("TextLabel")
     label.Size = UDim2.fromScale(1, 1)
     label.BackgroundColor3 = Config.Colors.Background
-    label.BackgroundTransparency = 0.12
+    label.BackgroundTransparency = 0.08
     label.Text = text
     label.TextColor3 = Config.Colors.Cyan
     label.TextScaled = true
@@ -48,10 +45,20 @@ local function addLabel(part: BasePart, text: string)
     label.Parent = gui
 
     local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 8)
+    corner.CornerRadius = UDim.new(0, 9)
     corner.Parent = label
-
     return label
+end
+
+local function createPrompt(parent: BasePart, action: string, object: string): ProximityPrompt
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = action
+    prompt.ObjectText = object
+    prompt.MaxActivationDistance = 12
+    prompt.HoldDuration = 0.35
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = parent
+    return prompt
 end
 
 local function createPlot(index: number)
@@ -60,70 +67,76 @@ local function createPlot(index: number)
     model.Parent = plotsFolder
 
     local origin = Vector3.new((index - 1) * Config.PlotSpacing, 0, 0)
-    local dark = Color3.fromRGB(12, 24, 43)
-    local wall = Color3.fromRGB(18, 49, 76)
+    local dark = Color3.fromRGB(10, 20, 37)
+    local wall = Color3.fromRGB(17, 43, 69)
 
     makePart(model, "Foundation", Vector3.new(76, 2, 76), origin, dark, Enum.Material.Metal)
     makePart(model, "BackWall", Vector3.new(76, 18, 2), origin + Vector3.new(0, 9, -38), wall, Enum.Material.Metal)
     makePart(model, "LeftWall", Vector3.new(2, 18, 76), origin + Vector3.new(-38, 9, 0), wall, Enum.Material.Metal)
     makePart(model, "RightWall", Vector3.new(2, 18, 76), origin + Vector3.new(38, 9, 0), wall, Enum.Material.Metal)
 
-    -- Cyan architectural strips.
-    for _, z in {-28, 28} do
-        makePart(model, "CyanFloorStrip", Vector3.new(68, 0.18, 0.35), origin + Vector3.new(0, 1.12, z), Config.Colors.Cyan, Enum.Material.Neon)
+    for _, z in ipairs({-28, 28}) do
+        makePart(model, "CyanFloorStrip", Vector3.new(68, 0.2, 0.4), origin + Vector3.new(0, 1.12, z), Config.Colors.Cyan, Enum.Material.Neon)
     end
 
-    -- Central AI generator with a layered base and glowing core.
-    makePart(model, "GeneratorBase", Vector3.new(15, 1.2, 15), origin + Vector3.new(-17, 2.6, -8), Color3.fromRGB(20, 43, 68), Enum.Material.Metal)
-    local generator = makePart(model, "AIGenerator", Vector3.new(8, 8, 8), origin + Vector3.new(-17, 7.2, -8), Config.Colors.Blue, Enum.Material.Neon)
-    addLabel(generator, "AI GENERATOR")
-
-    local generatorPrompt = Instance.new("ProximityPrompt")
-    generatorPrompt.ActionText = "Inspect"
-    generatorPrompt.ObjectText = "AI Generator"
-    generatorPrompt.MaxActivationDistance = 11
-    generatorPrompt.RequiresLineOfSight = false
-    generatorPrompt.Parent = generator
+    -- Main AI fabrication machine.
+    makePart(model, "GeneratorBase", Vector3.new(16, 1.2, 16), origin + Vector3.new(-17, 2.6, -8), Color3.fromRGB(20, 43, 68), Enum.Material.Metal)
+    local generator = makePart(model, "AIGenerator", Vector3.new(7, 9, 7), origin + Vector3.new(-17, 7.7, -8), Config.Colors.Blue, Enum.Material.Neon)
+    addLabel(generator, "AI FABRICATOR")
+    local generatorPrompt = createPrompt(generator, "Operate", "AI Fabricator")
 
     -- Upgrade console.
-    makePart(model, "UpgradeBase", Vector3.new(15, 1.2, 12), origin + Vector3.new(17, 2.6, -8), Color3.fromRGB(35, 30, 65), Enum.Material.Metal)
-    local upgrade = makePart(model, "UpgradeConsole", Vector3.new(8, 5, 6), origin + Vector3.new(17, 5.7, -8), Config.Colors.Purple, Enum.Material.Neon)
-    addLabel(upgrade, "UPGRADE")
+    makePart(model, "UpgradeBase", Vector3.new(14, 1.2, 12), origin + Vector3.new(17, 2.6, -8), Color3.fromRGB(35, 30, 65), Enum.Material.Metal)
+    local upgrade = makePart(model, "UpgradeConsole", Vector3.new(7, 5, 6), origin + Vector3.new(17, 5.7, -8), Config.Colors.Purple, Enum.Material.Neon)
+    addLabel(upgrade, "RESEARCH")
+    local upgradePrompt = createPrompt(upgrade, "Upgrade", "Production Research")
 
-    local upgradePrompt = Instance.new("ProximityPrompt")
-    upgradePrompt.ActionText = "Upgrade"
-    upgradePrompt.ObjectText = "Production"
-    upgradePrompt.MaxActivationDistance = 11
-    upgradePrompt.RequiresLineOfSight = false
-    upgradePrompt.Parent = upgrade
+    -- Workforce hiring station.
+    makePart(model, "WorkerBase", Vector3.new(14, 1.2, 12), origin + Vector3.new(0, 2.6, 19), Color3.fromRGB(25, 50, 62), Enum.Material.Metal)
+    local workerStation = makePart(model, "WorkerStation", Vector3.new(6, 5, 5), origin + Vector3.new(0, 5.7, 19), Config.Colors.Cyan, Enum.Material.Neon)
+    addLabel(workerStation, "WORKFORCE")
+    local workerPrompt = createPrompt(workerStation, "Hire Worker", "Automation Team")
 
-    -- Plot ownership sign.
+    -- Final-tier data center is built when the player reaches the required research level.
+    local dataCenter = Instance.new("Model")
+    dataCenter.Name = "AIDataCenter"
+    dataCenter.Parent = model
+    dataCenter:SetAttribute("Unlocked", false)
+    local centerBase = makePart(dataCenter, "DataCenterFoundation", Vector3.new(30, 1.5, 20), origin + Vector3.new(0, 2.8, -24), Color3.fromRGB(23, 32, 55), Enum.Material.Metal)
+    centerBase.Transparency = 1
+    for rack = 1, 4 do
+        local x = -11 + (rack - 1) * 7.3
+        local server = makePart(dataCenter, "ServerRack_" .. rack, Vector3.new(4, 10, 7), origin + Vector3.new(x, 8.5, -24), Color3.fromRGB(20, 35, 58), Enum.Material.Metal)
+        server.Transparency = 1
+        for shelf = 1, 4 do
+            local light = makePart(dataCenter, "RackLight", Vector3.new(3.2, 0.25, 0.2), origin + Vector3.new(x, 5 + shelf * 1.7, -20.35), Config.Colors.Cyan, Enum.Material.Neon)
+            light.Transparency = 1
+        end
+    end
+    local centerLabelPart = makePart(dataCenter, "DataCenterSign", Vector3.new(20, 2, 1), origin + Vector3.new(0, 14, -31), Config.Colors.Blue, Enum.Material.Neon)
+    centerLabelPart.Transparency = 1
+    addLabel(centerLabelPart, "ULTIMATE AI DATA CENTER")
+
     local sign = makePart(model, "PlotSign", Vector3.new(18, 5, 1), origin + Vector3.new(0, 5, 36), Color3.fromRGB(10, 65, 95), Enum.Material.Metal)
     local signLabel = addLabel(sign, "AVAILABLE LAB")
 
     plots[index] = {
-        Model = model,
-        Origin = origin,
-        SignLabel = signLabel,
-        UpgradePrompt = upgradePrompt,
-        GeneratorPrompt = generatorPrompt,
+        Model = model, Origin = origin, SignLabel = signLabel,
+        UpgradePrompt = upgradePrompt, GeneratorPrompt = generatorPrompt,
+        WorkerPrompt = workerPrompt, DataCenter = dataCenter,
     }
 end
 
 function PlotService.Init()
     local existing = Workspace:FindFirstChild("AIUltimatePlots")
-    if existing then
-        existing:Destroy()
-    end
-
+    if existing then existing:Destroy() end
     plotsFolder = Instance.new("Folder")
     plotsFolder.Name = "AIUltimatePlots"
     plotsFolder.Parent = Workspace
-
     table.clear(plots)
-    for index = 1, Config.PlotCount do
-        createPlot(index)
-    end
+    table.clear(occupied)
+    table.clear(playerPlots)
+    for index = 1, Config.PlotCount do createPlot(index) end
 end
 
 function PlotService.Claim(player: Player)
@@ -135,7 +148,6 @@ function PlotService.Claim(player: Player)
             return plot
         end
     end
-
     return nil
 end
 
@@ -144,28 +156,27 @@ function PlotService.GetPlayerPlot(player: Player)
     return index and plots[index] or nil
 end
 
+function PlotService.UnlockDataCenter(player: Player)
+    local plot = PlotService.GetPlayerPlot(player)
+    if not plot or plot.DataCenter:GetAttribute("Unlocked") then return end
+    plot.DataCenter:SetAttribute("Unlocked", true)
+    for _, item in ipairs(plot.DataCenter:GetDescendants()) do
+        if item:IsA("BasePart") then item.Transparency = 0 end
+    end
+end
+
 function PlotService.Release(player: Player)
     local index = playerPlots[player]
-    if not index then
-        return
-    end
-
+    if not index then return end
     occupied[index] = nil
     playerPlots[player] = nil
-
     local plot = plots[index]
-    if plot then
-        plot.SignLabel.Text = "AVAILABLE LAB"
-        plot.UpgradePrompt.ActionText = "Upgrade"
-    end
+    if plot then plot.SignLabel.Text = "AVAILABLE LAB" end
 end
 
 function PlotService.TeleportToPlot(player: Player, character: Model)
     local plot = PlotService.GetPlayerPlot(player)
-    if not plot then
-        return
-    end
-
+    if not plot then return end
     local root = character:WaitForChild("HumanoidRootPart", 10)
     if root and root:IsA("BasePart") then
         root.CFrame = CFrame.new(plot.Origin + Vector3.new(0, 5, 20))
