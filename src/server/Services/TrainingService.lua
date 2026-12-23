@@ -10,7 +10,8 @@ local function updateProduction(player: Player)
     local level = player:GetAttribute("UpgradeLevel") or 0
     local workers = player:GetAttribute("WorkerCount") or 0
     local gen = player:GetAttribute("AIGeneration") or 1
-    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+    local shopBonus = player:GetAttribute("ShopProductionBonus") or 0
+    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus + shopBonus
     local dc = player:GetAttribute("DataCenterUnlocked") == true and Config.DataCenterProductionMultiplier or 1
     player:SetAttribute("Production", math.floor(base * (1 + (gen - 1) * Config.GenerationProductionBonus) * dc))
 end
