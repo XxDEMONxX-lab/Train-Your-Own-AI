@@ -92,5 +92,6 @@ function InfrastructureService.BindPlayer(player: Player, plot)
     for _, attribute in ipairs({"AIGeneration","UpgradeLevel","WorkerCount","DataCenterUnlocked"}) do
         player:GetAttributeChangedSignal(attribute):Connect(update)
     end
+    update()
 end
 return InfrastructureService
