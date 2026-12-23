@@ -363,7 +363,7 @@ local purchasePending = false
 for index, item in ipairs(Config.ShopItems) do
     local card = makeCard(shopPage, 122)
     card.Name = item.Id
-    card.LayoutOrder = index + 2
+    card.LayoutOrder = index + 3
     local titleLabel = text(card, item.Name, 13, COLORS.White, true)
     titleLabel.Position = UDim2.fromOffset(11, 9)
     titleLabel.Size = UDim2.new(1, -22, 0, 20)
