@@ -26,6 +26,16 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Each purchase costs in-game cash, creates a large structure on the player's plot and adds production per second.
 - Purchases and progression requirements are validated on the server.
 
+## Server-side anti-cheat
+- Dedicated module folder: `src/server/AntiCheat`.
+- Server-side character movement anomaly checks with spawn/teleport grace windows.
+- Server-side WalkSpeed and JumpPower sanity checks.
+- Per-player remote-event rate limiting and malformed shop payload validation.
+- Suspicion scoring, server warning logs and escalating enforcement after repeated detections.
+- Trusted developer exemptions can be configured using Roblox UserIds in `Config.AntiCheatExemptUserIds`.
+- Enforcement is conservative and may require tuning for future vehicles, movement abilities or server teleports.
+- This is a defence-in-depth layer, not a guarantee against every exploit. All new client remotes and gameplay rewards must be validated server-side.
+
 ## Ten AI generations
 1. Basic Neural Core
 2. Adaptive Neural Network
