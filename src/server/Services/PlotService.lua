@@ -111,8 +111,8 @@ local function createPlot(index: number)
     stageFolder.Parent = model
     local stageSpecs = {
         {Name="Stage1_Garage", Label="STARTUP GARAGE", Color=Color3.fromRGB(48,65,78), Width=22, Height=10, Depth=14},
-        {Name="Stage2_AI_Office", Label="AI OFFICE", Color=Color3.fromRGB(25,88,115), Width=25, Height=13, Depth=16},
-        {Name="Stage3_Research_Lab", Label="RESEARCH LAB", Color=Color3.fromRGB(48,48,112), Width=28, Height=16, Depth=18},
+        {Name="Stage2_AI_Office", Label="CITY LOFT", Color=Color3.fromRGB(25,88,115), Width=25, Height=13, Depth=16},
+        {Name="Stage3_Research_Lab", Label="BRICK WAREHOUSE", Color=Color3.fromRGB(48,48,112), Width=28, Height=16, Depth=18},
         {Name="Stage4_Network_Campus", Label="NETWORK CAMPUS", Color=Color3.fromRGB(35,75,112), Width=31, Height=20, Depth=20},
         {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=34, Height=24, Depth=22},
     }
