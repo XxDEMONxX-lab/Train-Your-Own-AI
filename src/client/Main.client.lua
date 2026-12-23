@@ -1,5 +1,5 @@
 --!strict
--- Build an AI: Ultimate | UI Version 3.0
+-- Build an AI: Ultimate | UI Version 4.0
 -- Mobile-first management interface. Gameplay remains server-authoritative.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
