@@ -64,10 +64,6 @@ local Config = {
     -- Manual assembly supplies delivered by each industrial crate.
     CrateHardwareParts = 5,
     CratePatchCables = 4,
-    DesertLandCost = 250000,
-    DesertArchitectCost = 50000,
-    ConstructionCrewCost = 25000,
-    DesertConstructionSeconds = 90,
     TrainingBaseCost = 600,
     TrainingCostMultiplier = 1.7,
     TrainingDuration = 30,
