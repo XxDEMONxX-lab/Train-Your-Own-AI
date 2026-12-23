@@ -15,7 +15,7 @@ local DEFAULT = {
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
     ShopPurchased = {}, RedeemedCodes = {},
     HardwareParts = 0, PatchCables = 0,
-    ModelName = "BestAI", ModelQuality = 0, DatasetSize = 100, DatasetQuality = 50, ServerHealth = 100,
+    ModelName = "BestAI", ModelNameConfirmed = false, ModelQuality = 0, DatasetSize = 100, DatasetQuality = 50, ServerHealth = 100,
     Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false, Hardware_FAN = false,
     Cable_CPU_POWER = false, Cable_GPU_POWER = false, Cable_DATA_LINK = false, Cable_COOLING_LINK = false,
 }
@@ -36,6 +36,7 @@ local function normalize(raw: any)
     result.HardwareParts = boundedInteger(raw.HardwareParts, 0, 0, 100000)
     result.PatchCables = boundedInteger(raw.PatchCables, 0, 0, 100000)
     result.ModelName = typeof(raw.ModelName) == "string" and string.sub(raw.ModelName, 1, 20) or "BestAI"
+    result.ModelNameConfirmed = raw.ModelNameConfirmed == true
     result.ModelQuality = boundedInteger(raw.ModelQuality, 0, 0, 100)
     result.DatasetSize = boundedInteger(raw.DatasetSize, 100, 0, 100000000)
     result.DatasetQuality = boundedInteger(raw.DatasetQuality, 50, 0, 100)
@@ -121,6 +122,7 @@ function DataService.SavePlayer(player: Player): boolean
     local snapshot = {
         SchemaVersion = 4,
         ModelName = player:GetAttribute("ModelName") or "BestAI",
+        ModelNameConfirmed = player:GetAttribute("ModelNameConfirmed") == true,
         ModelQuality = player:GetAttribute("ModelQuality") or 0,
         DatasetSize = player:GetAttribute("DatasetSize") or 100,
         DatasetQuality = player:GetAttribute("DatasetQuality") or 50,
