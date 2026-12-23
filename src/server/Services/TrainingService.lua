@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local TrainingService = {}
 local names = {"Basic Neural Core","Adaptive Neural Network","Deep Learning Matrix","Computer Vision Engine","Conversational Intelligence","Autonomous Agent Core","Multi-Agent Swarm","Quantum-Inspired Processor","Superintelligence Matrix","Ultimate AI Core"}
 local busy: {[Player]: boolean} = {}
@@ -32,7 +33,7 @@ function TrainingService.BindPlayer(player: Player, plot)
     end
     refresh()
     prompt.Triggered:Connect(function(who)
-        if who ~= player or busy[player] then return end
+        if who ~= player or not AntiCheatService.ValidatePrompt(player, prompt, "AITraining", 1) or busy[player] then return end
         local gen = player:GetAttribute("AIGeneration") or 1
         if gen >= Config.MaxAIGeneration then return end
         if player:GetAttribute("CablesConnected") ~= true or player:GetAttribute("CoolingOnline") ~= true then return end
