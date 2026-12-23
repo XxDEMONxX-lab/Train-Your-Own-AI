@@ -50,6 +50,7 @@ function TrainingService.BindPlayer(player: Player, plot)
         player:SetAttribute("ComputeModules", modules - 1)
         busy[player] = true
         player:SetAttribute("AITraining", true)
+        player:SetAttribute("DatasetSize", math.max(0, (player:GetAttribute("DatasetSize") or Config.DatasetStartingSize) - 10))
         player:SetAttribute("AITrainingProgress", 0)
         player:SetAttribute("TrainingPausedReason", "")
         refresh()
@@ -79,6 +80,8 @@ function TrainingService.BindPlayer(player: Player, plot)
                     reason = "PAUSED • LOW POWER EFFICIENCY"
                 elseif player:GetAttribute("CoolingOnline") ~= true then
                     reason = "PAUSED • COOLING OFFLINE"
+                elseif player:GetAttribute("ServerFault") == true then
+                    reason = "PAUSED • SERVER MAINTENANCE REQUIRED"
                 elseif player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then
                     reason = "PAUSED • HARDWARE / CABLE FAULT"
                 end
@@ -91,7 +94,13 @@ function TrainingService.BindPlayer(player: Player, plot)
             end
 
             if player.Parent and busy[player] then
-                player:SetAttribute("AIGeneration", math.min(Config.MaxAIGeneration, gen + 1))
+                local nextGeneration = math.min(Config.MaxAIGeneration, gen + 1)
+                local hardwareScore = player:GetAttribute("HardwarePerformance") or 0
+                local datasetQuality = player:GetAttribute("DatasetQuality") or Config.DatasetQualityBase
+                local researcherBonus = player:GetAttribute("ResearcherEfficiency") or 0
+                local qualityGain = math.clamp(3 + hardwareScore * 0.08 + datasetQuality * 0.035 + researcherBonus, 3, 18)
+                player:SetAttribute("ModelQuality", math.clamp((player:GetAttribute("ModelQuality") or 0) + qualityGain, 0, 100))
+                player:SetAttribute("AIGeneration", nextGeneration)
                 player:SetAttribute("AITraining", false)
                 player:SetAttribute("AITrainingProgress", 100)
                 player:SetAttribute("TrainingPausedReason", "")
