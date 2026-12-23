@@ -1,13 +1,16 @@
 --!strict
--- Server-authoritative shop: validates generation, stage, ownership and cash.
+-- Version 2.0 server-authoritative facility shop with one remote listener.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
-local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local PlayerDataService = require(script.Parent:WaitForChild("PlayerDataService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local ShopService = {}
+
 local remote: RemoteEvent
+local playerPlots: {[Player]: any} = {}
 local purchased: {[Player]: {[string]: boolean}} = {}
+local initialized = false
 
 local function getItem(itemId: string)
     for _, item in ipairs(Config.ShopItems) do
@@ -17,8 +20,7 @@ local function getItem(itemId: string)
 end
 
 local function buildStructure(plot, item, itemIndex: number)
-    local existing = plot.Model:FindFirstChild("Purchased_" .. item.Id)
-    if existing then return end
+    if plot.Model:FindFirstChild("Purchased_" .. item.Id) then return end
     local model = Instance.new("Model")
     model.Name = "Purchased_" .. item.Id
     model.Parent = plot.Model
@@ -59,80 +61,88 @@ local function buildStructure(plot, item, itemIndex: number)
     corner.Parent = textLabel
 end
 
+local function handlePurchase(player: Player, itemId: any)
+    local plot = playerPlots[player]
+    if not plot or not purchased[player] then return end
+    if not AntiCheatService.AllowRemote(player, "ShopPurchase", 4, 5) then return end
+    if typeof(itemId) ~= "string" or #itemId > 40 then
+        AntiCheatService.Flag(player, "Malformed shop purchase payload", 2)
+        return
+    end
+    local item = getItem(itemId)
+    if not item then
+        remote:FireClient(player, "Result", "Unknown shop item.")
+        return
+    end
+    if purchased[player][itemId] then
+        remote:FireClient(player, "Result", "You already own this structure.")
+        return
+    end
+    local generation = player:GetAttribute("AIGeneration") or 1
+    local stage = player:GetAttribute("NetworkStage") or 1
+    if generation < item.MinGeneration or stage < item.MinStage then
+        remote:FireClient(player, "Result", "Locked: requires Gen " .. item.MinGeneration .. " and Network Stage " .. item.MinStage .. ".")
+        return
+    end
+    local cash = EconomyService.GetCash(player)
+    if not cash or cash.Value < item.Price then
+        remote:FireClient(player, "Result", "Not enough cash. Need $" .. item.Price .. ".")
+        return
+    end
+    cash.Value -= item.Price
+    purchased[player][itemId] = true
+    local ownedIds = PlayerDataService.GetOwnedShopItems(player)
+    table.insert(ownedIds, itemId)
+    PlayerDataService.SetOwnedShopItems(player, ownedIds)
+    local itemIndex = table.find(Config.ShopItems, item) or 1
+    buildStructure(plot, item, itemIndex)
+    player:SetAttribute("ShopPurchasedCount", (player:GetAttribute("ShopPurchasedCount") or 0) + 1)
+    player:SetAttribute("ShopProductionBonus", (player:GetAttribute("ShopProductionBonus") or 0) + item.ProductionBonus)
+    remote:FireClient(player, "Result", item.Name .. " purchased and constructed! Production +" .. item.ProductionBonus .. "/sec.")
+end
+
 function ShopService.Init()
+    if initialized then return end
+    initialized = true
     local folder = ReplicatedStorage:FindFirstChild("AIUltimateRemotes")
     if not folder then
         folder = Instance.new("Folder")
         folder.Name = "AIUltimateRemotes"
         folder.Parent = ReplicatedStorage
     end
-    remote = folder:FindFirstChild("ShopPurchase") :: RemoteEvent
-    if not remote then
+    local existing = folder:FindFirstChild("ShopPurchase")
+    if existing and existing:IsA("RemoteEvent") then
+        remote = existing
+    else
         remote = Instance.new("RemoteEvent")
         remote.Name = "ShopPurchase"
         remote.Parent = folder
     end
+    remote.OnServerEvent:Connect(handlePurchase)
 end
 
 function ShopService.BindPlayer(player: Player, plot)
+    playerPlots[player] = plot
     purchased[player] = {}
     local ownedCount = 0
     local restoredBonus = 0
     local ownedIds = PlayerDataService.GetOwnedShopItems(player)
     for _, itemId in ipairs(ownedIds) do
         local item = getItem(itemId)
-        if item then
-            local itemIndex = table.find(Config.ShopItems, item) or 1
+        if item and not purchased[player][itemId] then
             purchased[player][itemId] = true
             ownedCount += 1
             restoredBonus += item.ProductionBonus
-            buildStructure(plot, item, itemIndex)
+            buildStructure(plot, item, table.find(Config.ShopItems, item) or 1)
         end
     end
+    PlayerDataService.SetOwnedShopItems(player, ownedIds)
     player:SetAttribute("ShopPurchasedCount", ownedCount)
     player:SetAttribute("ShopProductionBonus", restoredBonus)
-    PlayerDataService.SetOwnedShopItems(player, ownedIds)
-    remote.OnServerEvent:Connect(function(who, itemId)
-        if who ~= player then return end
-        if not AntiCheatService.AllowRemote(who, "ShopPurchase", 4, 5) then return end
-        if typeof(itemId) ~= "string" or #itemId > 40 then
-            AntiCheatService.Flag(who, "Malformed shop purchase payload", 2)
-            return
-        end
-        local item = getItem(itemId)
-        if not item then
-            remote:FireClient(player, "Result", "Unknown shop item.")
-            return
-        end
-        if purchased[player][itemId] then
-            remote:FireClient(player, "Result", "You already own this structure.")
-            return
-        end
-        local generation = player:GetAttribute("AIGeneration") or 1
-        local stage = player:GetAttribute("NetworkStage") or 1
-        if generation < item.MinGeneration or stage < item.MinStage then
-            remote:FireClient(player, "Result", "Locked: requires Gen " .. item.MinGeneration .. " and Network Stage " .. item.MinStage .. ".")
-            return
-        end
-        local cash = EconomyService.GetCash(player)
-        if not cash or cash.Value < item.Price then
-            remote:FireClient(player, "Result", "Not enough cash. Need $" .. item.Price .. ".")
-            return
-        end
-        cash.Value -= item.Price
-        purchased[player][itemId] = true
-        local updatedOwned = PlayerDataService.GetOwnedShopItems(player)
-        table.insert(updatedOwned, itemId)
-        PlayerDataService.SetOwnedShopItems(player, updatedOwned)
-        local itemIndex = table.find(Config.ShopItems, item) or 1
-        buildStructure(plot, item, itemIndex)
-        player:SetAttribute("ShopPurchasedCount", (player:GetAttribute("ShopPurchasedCount") or 0) + 1)
-        player:SetAttribute("ShopProductionBonus", (player:GetAttribute("ShopProductionBonus") or 0) + item.ProductionBonus)
-        remote:FireClient(player, "Result", item.Name .. " purchased and constructed! Production +" .. item.ProductionBonus .. "/sec.")
-    end)
 end
 
 function ShopService.Release(player: Player)
+    playerPlots[player] = nil
     purchased[player] = nil
 end
 
