@@ -752,6 +752,7 @@ local function updateStats()
     dcStorage.Text = tostring(datasetSize) .. " DATA • QUALITY " .. tostring(datasetQuality)
     dcLoad.Text = "HW " .. tostring(hardwarePerformance) .. "% • WORKERS +" .. tostring(researcherEfficiency)
     dcThroughput.Text = "SERVER HEALTH " .. tostring(serverHealth) .. "%"
+    dcStatus.Text = serverHealth < 30 and "FAULT • REPAIR REQUIRED" or (dcUnlocked and "ONLINE" or "LOCKED • STAGE 5")
     dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED • STAGE 5"
     dcRacks.Text = tostring(serverRacks) .. " / " .. tostring(Config.DataCenterServerRacks)
     dcGpu.Text = tostring(gpuClusters) .. " / " .. tostring(Config.DataCenterGPUClusters)
