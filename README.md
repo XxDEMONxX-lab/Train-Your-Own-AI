@@ -115,6 +115,13 @@ These are fictional game tiers and progression labels.
 - New profile fields are normalized and saved in the existing player DataStore. Global leaderboard writes require Roblox DataStore access in a published/test-enabled experience.
 - All new interactions are server-authoritative ProximityPrompts and use the existing anti-cheat prompt validation. These systems have not yet been tested in Roblox runtime.
 
+## Ultimate AI Data Center (Stage 5)
+- Stage 5 is a large, multi-floor computer data center; the endgame is entirely digital AI development, not physical robot construction.
+- The final facility contains 30 server racks across three levels, eight GPU compute clusters, model-storage infrastructure, cooling equipment, power distribution and a central operations control room.
+- The data-center interior activates after AI Generation 10 and Research Level 10 are both reached.
+- AI training runs as a server-authoritative timed process. The mobile Data Center page reports rack availability, GPU clusters, storage, compute load, throughput and live training progress.
+- Server and GPU counts are configuration-driven. These are in-game simulation metrics, not real-world hardware benchmarks.
+
 ## Project layout
 - src/server: authoritative gameplay systems.
 - src/server/Services: economy, plots, upgrades, workers, infrastructure and AI training.
