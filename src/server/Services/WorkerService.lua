@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local TweenService = game:GetService("TweenService")
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 
@@ -63,6 +64,61 @@ local function createWorkerVisual(plot, workerIndex: number)
     light.Range = 8
     light.Brightness = 0.6
     light.Parent = head
+
+    local roles = Config.WorkerRoles
+    local role = roles[((workerIndex - 1) % #roles) + 1]
+    model:SetAttribute("Job", role)
+    local roleColors = {
+        Engineer = Color3.fromRGB(255, 170, 65),
+        Researcher = Color3.fromRGB(175, 105, 255),
+        Technician = Color3.fromRGB(65, 205, 255),
+        Security = Color3.fromRGB(255, 85, 105),
+        Manager = Color3.fromRGB(100, 235, 155),
+    }
+    body.Color = roleColors[role] or body.Color
+    local tag = Instance.new("BillboardGui")
+    tag.Name = "WorkerRole"
+    tag.Size = UDim2.fromOffset(130, 28)
+    tag.StudsOffset = Vector3.new(0, 3.4, 0)
+    tag.MaxDistance = 55
+    tag.Parent = head
+    local tagText = Instance.new("TextLabel")
+    tagText.Size = UDim2.fromScale(1, 1)
+    tagText.BackgroundColor3 = Color3.fromRGB(8, 15, 29)
+    tagText.BackgroundTransparency = 0.2
+    tagText.Text = role:upper() .. "  /  " .. string.format("%02d", workerIndex)
+    tagText.TextColor3 = roleColors[role] or Config.Colors.Cyan
+    tagText.TextScaled = true
+    tagText.Font = Enum.Font.GothamBold
+    tagText.Parent = tag
+
+    -- Simple server-created patrol/work loop; the server owns these anchored NPC visuals.
+    local jobOffsets = {
+        Engineer = Vector3.new(-17, 3.1, -8),
+        Researcher = Vector3.new(0, 3.1, -28),
+        Technician = Vector3.new(-25, 3.1, -8),
+        Security = Vector3.new(0, 3.1, 33),
+        Manager = Vector3.new(17, 3.1, -8),
+    }
+    local station = origin + (jobOffsets[role] or Vector3.new(0, 3.1, 19))
+    task.spawn(function()
+        local home = body.Position
+        while model.Parent do
+            local target = station + Vector3.new((workerIndex % 3) * 1.4, 0, 0)
+            local travel = TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+            local moveBody = TweenService:Create(body, travel, {CFrame = CFrame.new(target)})
+            local moveHead = TweenService:Create(head, travel, {CFrame = CFrame.new(target + Vector3.new(0, 2.25, 0))})
+            moveBody:Play(); moveHead:Play()
+            moveBody.Completed:Wait()
+            if not model.Parent then break end
+            task.wait(1.5)
+            local returnBody = TweenService:Create(body, travel, {CFrame = CFrame.new(home)})
+            local returnHead = TweenService:Create(head, travel, {CFrame = CFrame.new(home + Vector3.new(0, 2.25, 0))})
+            returnBody:Play(); returnHead:Play()
+            returnBody.Completed:Wait()
+            task.wait(0.8)
+        end
+    end)
 end
 
 function WorkerService.BindPlayer(player: Player, plot)
