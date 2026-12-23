@@ -37,6 +37,7 @@ function TrainingService.BindPlayer(player: Player, plot)
         local gen = player:GetAttribute("AIGeneration") or 1
         if gen >= Config.MaxAIGeneration then return end
         if player:GetAttribute("CablesConnected") ~= true or player:GetAttribute("CoolingOnline") ~= true then return end
+        if player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then return end
         local modules = player:GetAttribute("ComputeModules") or 0
         if modules < 1 then return end
         local cash = EconomyService.GetCash(player)
