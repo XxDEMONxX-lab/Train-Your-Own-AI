@@ -47,11 +47,22 @@ function TrainingService.BindPlayer(player: Player, plot)
         player:SetAttribute("ComputeModules", modules - 1)
         busy[player] = true
         player:SetAttribute("AITraining", true)
+        player:SetAttribute("AITrainingProgress", 0)
         refresh()
+        local trainingStarted = os.clock()
+        task.spawn(function()
+            while player.Parent and busy[player] do
+                local elapsed = os.clock() - trainingStarted
+                player:SetAttribute("AITrainingProgress", math.clamp(math.floor((elapsed / Config.TrainingDuration) * 100), 0, 99))
+                if elapsed >= Config.TrainingDuration then break end
+                task.wait(1)
+            end
+        end)
         task.delay(Config.TrainingDuration, function()
             if player.Parent then
                 player:SetAttribute("AIGeneration", math.min(Config.MaxAIGeneration, gen + 1))
                 player:SetAttribute("AITraining", false)
+                player:SetAttribute("AITrainingProgress", 100)
                 updateProduction(player)
                 if gen + 1 == Config.MaxAIGeneration and (player:GetAttribute("UpgradeLevel") or 0) >= Config.MaxUpgradeLevel then
                     player:SetAttribute("DataCenterUnlocked", true)
