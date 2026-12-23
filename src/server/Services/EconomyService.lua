@@ -27,6 +27,7 @@ function EconomyService.SetupPlayer(player: Player, savedData)
     for _, key in ipairs({"HardwareParts","PatchCables","BestModelScore","LastModelScore"}) do player:SetAttribute(key, savedData and savedData[key] or 0) end
     player:SetAttribute("LastModelGrade", savedData and savedData.LastModelGrade or "")
     player:SetAttribute("ModelName", savedData and savedData.ModelName or Config.DefaultAIModelName)
+    player:SetAttribute("ModelNameConfirmed", savedData and savedData.ModelNameConfirmed == true or false)
     player:SetAttribute("ModelQuality", savedData and savedData.ModelQuality or 0)
     player:SetAttribute("DatasetSize", savedData and savedData.DatasetSize or Config.DatasetStartingSize)
     player:SetAttribute("DatasetQuality", savedData and savedData.DatasetQuality or Config.DatasetQualityBase)
@@ -67,7 +68,8 @@ function EconomyService.StartProduction()
                 local production = player:GetAttribute("Production")
                 if cash and typeof(production) == "number" then
                     local efficiency = player:GetAttribute("PowerEfficiency") or 1
-                    cash.Value += math.max(0, math.floor(production * math.clamp(efficiency, 0.1, 1)))
+                    local reliability = player:GetAttribute("ReliabilityMultiplier") or 1
+                    cash.Value += math.max(0, math.floor(production * math.clamp(efficiency, 0.1, 1) * math.clamp(reliability, 0.25, 1)))
                 end
             end
         end
