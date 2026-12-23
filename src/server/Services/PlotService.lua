@@ -118,6 +118,37 @@ local function createPlot(index: number)
     addLabel(training, "AI TRAINING")
     local trainingPrompt = createPrompt(training, "Train next generation", "AI Research Console")
 
+    -- Network rack: one 10-port main router through Stages 1-3.
+    -- Stages 4-5 reveal additional routers as the player's AI generation advances.
+    local routerUnits = {}
+    local routerFolder = Instance.new("Folder")
+    routerFolder.Name = "NetworkRouters"
+    routerFolder.Parent = model
+    for routerIndex = 1, 8 do
+        local routerModel = Instance.new("Model")
+        routerModel.Name = routerIndex == 1 and "MainRouter" or ("ExpansionRouter_" .. routerIndex)
+        routerModel.Parent = routerFolder
+        local column = (routerIndex - 1) % 2
+        local row = math.floor((routerIndex - 1) / 2)
+        local routerOrigin = origin + Vector3.new(25 + column * 5, 4 + row * 3.2, -24)
+        local chassis = makePart(routerModel, "RouterChassis", Vector3.new(4.4, 2.4, 4.8), routerOrigin, Color3.fromRGB(20, 34, 55), Enum.Material.Metal)
+        addLabel(chassis, routerIndex == 1 and "MAIN ROUTER" or ("ROUTER " .. routerIndex))
+        for portIndex = 1, Config.NetworkPortsPerRouter do
+            local portColumn = (portIndex - 1) % 5
+            local portRow = math.floor((portIndex - 1) / 5)
+            local port = makePart(routerModel, "Port_" .. portIndex, Vector3.new(0.42, 0.28, 0.22),
+                routerOrigin + Vector3.new(-1.65 + portColumn * 0.82, -0.45 + portRow * 0.72, -2.52),
+                Config.Colors.Cyan, Enum.Material.Neon)
+            port:SetAttribute("PortNumber", portIndex)
+            port:SetAttribute("Connected", false)
+        end
+        for _, part in ipairs(routerModel:GetDescendants()) do
+            if part:IsA("BasePart") then part.Transparency = routerIndex == 1 and 0 or 1 end
+        end
+        routerModel:SetAttribute("Active", routerIndex == 1)
+        routerUnits[routerIndex] = routerModel
+    end
+
     -- Final-tier data center is built when the player reaches the required research level.
     local dataCenter = Instance.new("Model")
     dataCenter.Name = "AIDataCenter"
@@ -147,6 +178,7 @@ local function createPlot(index: number)
         WorkerPrompt = workerPrompt, DataCenter = dataCenter,
         SupplyPrompt = supplyPrompt, CablePrompt = cablePrompt, CableBeam = cableBeam,
         CoolingPrompt = coolingPrompt, TrainingPrompt = trainingPrompt,
+        RouterUnits = routerUnits,
     }
 end
 
