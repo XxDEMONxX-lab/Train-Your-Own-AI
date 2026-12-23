@@ -229,7 +229,7 @@ local buildPower = statCard(buildPage, "ELECTRICAL CAPACITY / DEMAND", "0 / 0", 
 local buildHeat = statCard(buildPage, "FACILITY TEMPERATURE", "8%", COLORS.Green)
 local buildCable = statCard(buildPage, "DATA + POWER LINK", "DISCONNECTED", COLORS.Gold)
 local buildCooling = statCard(buildPage, "COOLING SYSTEM", "OFFLINE", COLORS.Gold)
-local buildHardware = statCard(buildPage, "MANUAL HARDWARE", "0 / 4 INSTALLED", COLORS.Gold)
+local buildHardware = statCard(buildPage, "MANUAL HARDWARE", "0 / 5 INSTALLED", COLORS.Gold)
 local buildPatchLinks = statCard(buildPage, "PATCH CABLE ROUTING", "0 / 4 CONNECTED", COLORS.Cyan)
 local buildBreaker = statCard(buildPage, "MAIN CIRCUIT BREAKER", "ONLINE", COLORS.Green)
 local buildBenchmark = statCard(buildPage, "LATEST AI BENCHMARK", "NOT TESTED", COLORS.Purple)
@@ -662,7 +662,7 @@ local function updateStats()
     local overheated = player:GetAttribute("Overheated") == true
     local unlocked = player:GetAttribute("DataCenterUnlocked") == true
     local installed = 0
-    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU"}) do if player:GetAttribute(key)==true then installed+=1 end end
+    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Hardware_FAN"}) do if player:GetAttribute(key)==true then installed+=1 end end
     local patchLinks = attributeNumber("CableLinks",0)
     local tripped = player:GetAttribute("PowerTripped")==true
     local grade = player:GetAttribute("LastModelGrade")
@@ -687,7 +687,7 @@ local function updateStats()
     buildCable.TextColor3 = linked and COLORS.Green or COLORS.Gold
     buildCooling.Text = cooled and "ONLINE" or "OFFLINE"
     buildCooling.TextColor3 = cooled and COLORS.Green or COLORS.Gold
-    buildHardware.Text = tostring(installed) .. " / 4 INSTALLED"
+    buildHardware.Text = tostring(installed) .. " / 5 INSTALLED"
     buildHardware.TextColor3 = installed==4 and COLORS.Green or COLORS.Gold
     buildPatchLinks.Text = tostring(patchLinks) .. " / 4 CONNECTED"
     buildPatchLinks.TextColor3 = patchLinks==4 and COLORS.Green or COLORS.Gold
