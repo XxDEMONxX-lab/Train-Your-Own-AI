@@ -8,6 +8,7 @@ local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 
 local WorkerService = {}
+local workerPlots: {[Player]: any} = {}
 
 local function workerCost(count: number): number
     return math.floor(Config.WorkerBaseCost * (Config.WorkerCostMultiplier ^ count))
@@ -68,7 +69,7 @@ local function createWorkerVisual(plot, workerIndex: number)
     local roles = Config.WorkerRoles
     local role = roles[((workerIndex - 1) % #roles) + 1]
     model:SetAttribute("Job", role)
-    local roleColors = {
+    local roleColors: {[string]: Color3} = {
         Engineer = Color3.fromRGB(255, 170, 65),
         Researcher = Color3.fromRGB(175, 105, 255),
         Technician = Color3.fromRGB(65, 205, 255),
@@ -93,7 +94,7 @@ local function createWorkerVisual(plot, workerIndex: number)
     tagText.Parent = tag
 
     -- Simple server-created patrol/work loop; the server owns these anchored NPC visuals.
-    local jobOffsets = {
+    local jobOffsets: {[string]: Vector3} = {
         Engineer = Vector3.new(-17, 3.1, -8),
         Researcher = Vector3.new(0, 3.1, -28),
         Technician = Vector3.new(-25, 3.1, -8),
@@ -101,6 +102,7 @@ local function createWorkerVisual(plot, workerIndex: number)
         Manager = Vector3.new(17, 3.1, -8),
     }
     local station = origin + (jobOffsets[role] or Vector3.new(0, 3.1, 19))
+    model:SetAttribute("WorkState", "Idle")
     task.spawn(function()
         local home = body.Position
         while model.Parent do
@@ -108,20 +110,25 @@ local function createWorkerVisual(plot, workerIndex: number)
             local travel = TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
             local moveBody = TweenService:Create(body, travel, {CFrame = CFrame.new(target)})
             local moveHead = TweenService:Create(head, travel, {CFrame = CFrame.new(target + Vector3.new(0, 2.25, 0))})
+            model:SetAttribute("WorkState", "TravellingToJob")
             moveBody:Play(); moveHead:Play()
             moveBody.Completed:Wait()
             if not model.Parent then break end
+            model:SetAttribute("WorkState", "Working")
             task.wait(1.5)
             local returnBody = TweenService:Create(body, travel, {CFrame = CFrame.new(home)})
             local returnHead = TweenService:Create(head, travel, {CFrame = CFrame.new(home + Vector3.new(0, 2.25, 0))})
+            model:SetAttribute("WorkState", "ReturningToBase")
             returnBody:Play(); returnHead:Play()
             returnBody.Completed:Wait()
+            model:SetAttribute("WorkState", "Idle")
             task.wait(0.8)
         end
     end)
 end
 
 function WorkerService.BindPlayer(player: Player, plot)
+    workerPlots[player] = plot
     local prompt: ProximityPrompt = plot.WorkerPrompt
     local function refreshPrompt()
         local count = player:GetAttribute("WorkerCount") or 0
@@ -160,6 +167,15 @@ function WorkerService.BindPlayer(player: Player, plot)
         player:SetAttribute("Production", math.floor(total))
         refreshPrompt()
     end)
+end
+
+function WorkerService.Release(player: Player)
+    local plot = workerPlots[player]
+    if plot and plot.Model then
+        local folder = plot.Model:FindFirstChild("HiredWorkers")
+        if folder then folder:Destroy() end
+    end
+    workerPlots[player] = nil
 end
 
 return WorkerService
