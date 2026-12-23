@@ -1,243 +1,539 @@
 --!strict
--- Mobile dashboard for cash, AI generation, workforce and infrastructure.
+-- Build an AI: Ultimate | UI Version 3.0
+-- Mobile-first management interface. Gameplay remains server-authoritative.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local remotes = ReplicatedStorage:WaitForChild("AIUltimateRemotes")
+local shopRemote = remotes:WaitForChild("ShopPurchase") :: RemoteEvent
+
+local COLORS = {
+    Background = Color3.fromRGB(7, 13, 25),
+    Surface = Color3.fromRGB(15, 27, 45),
+    Surface2 = Color3.fromRGB(21, 38, 60),
+    Surface3 = Color3.fromRGB(28, 48, 72),
+    Cyan = Config.Colors.Cyan,
+    Blue = Config.Colors.Blue,
+    Purple = Config.Colors.Purple,
+    Gold = Config.Colors.Gold,
+    White = Config.Colors.White,
+    Muted = Config.Colors.Muted,
+    Green = Color3.fromRGB(70, 220, 155),
+    Red = Color3.fromRGB(255, 92, 105),
+}
+
 local gui = Instance.new("ScreenGui")
-gui.Name = "AIUltimateHUD"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.Parent = player:WaitForChild("PlayerGui")
-local uiScale = Instance.new("UIScale")
-uiScale.Name = "ResponsiveScale"
-uiScale.Parent = gui
-local function updateResponsiveScale()
+gui.Name = "AIUltimateHUD"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.DisplayOrder = 20
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local scale = Instance.new("UIScale")
+scale.Name = "ResponsiveScale"
+scale.Parent = gui
+
+local function updateScale()
     local camera = workspace.CurrentCamera
-    if camera then uiScale.Scale = math.clamp(camera.ViewportSize.X / 420, 0.82, 1.12) end
+    if camera then
+        local width = camera.ViewportSize.X
+        scale.Scale = math.clamp(width / 430, 0.72, 1.08)
+    end
 end
-updateResponsiveScale()
+updateScale()
 if workspace.CurrentCamera then
-    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveScale)
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
 end
-local function corner(parent: Instance, radius: number)
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, radius); c.Parent = parent
+
+local function round(parent: Instance, radius: number)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = parent
+    return c
 end
-local function label(parent: Instance, name: string, value: string, y: number, height: number, size: number, color: Color3)
-    local item = Instance.new("TextLabel")
-    item.Name = name; item.BackgroundTransparency = 1; item.Position = UDim2.fromOffset(13, y)
-    item.Size = UDim2.new(1, -26, 0, height); item.Font = Enum.Font.GothamBold
-    item.Text = value; item.TextColor3 = color; item.TextSize = size
-    item.TextXAlignment = Enum.TextXAlignment.Left; item.Parent = parent
-    return item
+
+local function outline(parent: Instance, color: Color3, transparency: number?)
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = 1
+    s.Transparency = transparency or 0.55
+    s.Parent = parent
+    return s
 end
-local panel = Instance.new("Frame")
-panel.Name = "Dashboard"; panel.Position = UDim2.fromOffset(12, 12); panel.Size = UDim2.fromOffset(286, 250)
-panel.BackgroundColor3 = Config.Colors.Panel; panel.BackgroundTransparency = 0.05; panel.BorderSizePixel = 0; panel.Parent = gui
-corner(panel, 15)
-local stroke = Instance.new("UIStroke"); stroke.Color = Config.Colors.Cyan; stroke.Transparency = 0.3; stroke.Parent = panel
-label(panel,"Brand","NEXUS  /  AI INDUSTRIES",8,17,11,Config.Colors.Cyan)
-local cashLabel = label(panel,"Cash","$500",27,31,25,Config.Colors.White)
-local outputLabel = label(panel,"Output","OUTPUT  +5 / SEC",61,17,11,Config.Colors.Muted)
-local genLabel = label(panel,"Generation","AI GENERATION  1 / 10",81,18,12,Config.Colors.Gold)
-local workerLabel = label(panel,"Workers","WORKERS  0 / 12",102,17,11,Config.Colors.Cyan)
-local suppliesLabel = label(panel,"Supplies","COMPUTE 0 | CABLE 0 | COOL 0",122,17,9,Config.Colors.Muted)
-local linkLabel = label(panel,"Link","INFRASTRUCTURE / OFFLINE",142,17,10,Config.Colors.Muted)
-local trainingLabel = label(panel,"Training","TRAINING / STANDBY",162,17,10,Config.Colors.Purple)
-local facilityLabel = label(panel,"Facility","FACILITY / LABORATORY",182,17,10,Config.Colors.Gold)
-local networkLabel = label(panel,"Network","NETWORK STAGE 1/5 | 1 ROUTER | 10 PORTS",202,17,9,Config.Colors.Cyan)
-local powerLabel = label(panel,"Power","POWER 0/0 | HEAT 8%",220,17,9,Config.Colors.Gold)
--- Shop access button and scrollable mobile-friendly catalogue.
-local shopButton = Instance.new("TextButton")
-shopButton.Name = "ShopButton"
-shopButton.Size = UDim2.fromOffset(112, 44)
-shopButton.Position = UDim2.new(1, -124, 0, 250)
-shopButton.BackgroundColor3 = Config.Colors.Purple
-shopButton.Text = "SHOP  +"
-shopButton.TextColor3 = Config.Colors.White
-shopButton.TextSize = 16
-shopButton.Font = Enum.Font.GothamBold
-shopButton.Parent = gui
-corner(shopButton, 12)
 
-local shopFrame = Instance.new("Frame")
-shopFrame.Name = "ShopPanel"
-shopFrame.Size = UDim2.new(0.86, 0, 0.68, 0)
-shopFrame.Position = UDim2.new(0.07, 0, 0.16, 0)
-shopFrame.BackgroundColor3 = Config.Colors.Panel
-shopFrame.BorderSizePixel = 0
-shopFrame.Visible = false
-shopFrame.Parent = gui
-corner(shopFrame, 16)
-local shopStroke = Instance.new("UIStroke")
-shopStroke.Color = Config.Colors.Cyan
-shopStroke.Transparency = 0.2
-shopStroke.Parent = shopFrame
+local function text(parent: Instance, value: string, size: number, color: Color3, bold: boolean?)
+    local t = Instance.new("TextLabel")
+    t.BackgroundTransparency = 1
+    t.Text = value
+    t.TextColor3 = color
+    t.TextSize = size
+    t.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+    t.TextWrapped = true
+    t.TextXAlignment = Enum.TextXAlignment.Left
+    t.Parent = parent
+    return t
+end
 
-local shopTitle = Instance.new("TextLabel")
-shopTitle.Size = UDim2.new(1, -58, 0, 42)
-shopTitle.Position = UDim2.fromOffset(14, 8)
-shopTitle.BackgroundTransparency = 1
-shopTitle.Text = "FACILITY & EQUIPMENT SHOP"
-shopTitle.TextColor3 = Config.Colors.Cyan
-shopTitle.Font = Enum.Font.GothamBold
-shopTitle.TextSize = 17
-shopTitle.TextXAlignment = Enum.TextXAlignment.Left
-shopTitle.Parent = shopFrame
+local function button(parent: Instance, value: string, color: Color3, height: number?)
+    local b = Instance.new("TextButton")
+    b.AutoButtonColor = false
+    b.BackgroundColor3 = color
+    b.BorderSizePixel = 0
+    b.Text = value
+    b.TextColor3 = COLORS.White
+    b.TextSize = 13
+    b.Font = Enum.Font.GothamBold
+    b.Size = UDim2.new(1, 0, 0, height or 42)
+    b.Parent = parent
+    round(b, 11)
+    b.Activated:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.08), {BackgroundTransparency = 0.22}):Play()
+        task.delay(0.1, function()
+            if b.Parent then TweenService:Create(b, TweenInfo.new(0.12), {BackgroundTransparency = 0}):Play() end
+        end)
+    end)
+    return b
+end
 
-local closeShop = Instance.new("TextButton")
-closeShop.Size = UDim2.fromOffset(38, 36)
-closeShop.Position = UDim2.new(1, -46, 0, 8)
-closeShop.BackgroundColor3 = Color3.fromRGB(100, 45, 60)
-closeShop.Text = "X"
-closeShop.TextColor3 = Config.Colors.White
-closeShop.Font = Enum.Font.GothamBold
-closeShop.TextSize = 16
-closeShop.Parent = shopFrame
-corner(closeShop, 9)
+local function makeCard(parent: Instance, height: number?)
+    local f = Instance.new("Frame")
+    f.BackgroundColor3 = COLORS.Surface2
+    f.BorderSizePixel = 0
+    f.Size = UDim2.new(1, 0, 0, height or 76)
+    f.Parent = parent
+    round(f, 13)
+    return f
+end
 
-local shopList = Instance.new("ScrollingFrame")
-shopList.Name = "Items"
-shopList.Position = UDim2.fromOffset(12, 56)
-shopList.Size = UDim2.new(1, -24, 1, -104)
-shopList.BackgroundTransparency = 1
-shopList.BorderSizePixel = 0
-shopList.ScrollBarThickness = 5
-shopList.CanvasSize = UDim2.fromOffset(0, 0)
-shopList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-shopList.Parent = shopFrame
-local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 9)
-listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-listLayout.Parent = shopList
+local function addPadding(parent: Instance, amount: number)
+    local p = Instance.new("UIPadding")
+    p.PaddingTop = UDim.new(0, amount)
+    p.PaddingBottom = UDim.new(0, amount)
+    p.PaddingLeft = UDim.new(0, amount)
+    p.PaddingRight = UDim.new(0, amount)
+    p.Parent = parent
+end
 
-local shopStatus = Instance.new("TextLabel")
-shopStatus.Position = UDim2.new(0, 12, 1, -40)
-shopStatus.Size = UDim2.new(1, -24, 0, 30)
-shopStatus.BackgroundTransparency = 1
-shopStatus.Text = "Choose a structure to view its requirements."
-shopStatus.TextColor3 = Config.Colors.Muted
-shopStatus.TextSize = 11
-shopStatus.Font = Enum.Font.Gotham
-shopStatus.TextWrapped = true
-shopStatus.Parent = shopFrame
+-- Compact top status strip
+local top = Instance.new("Frame")
+top.Name = "TopStatus"
+top.AnchorPoint = Vector2.new(0.5, 0)
+top.Position = UDim2.new(0.5, 0, 0, 8)
+top.Size = UDim2.new(1, -20, 0, 58)
+top.BackgroundColor3 = COLORS.Surface
+top.BorderSizePixel = 0
+top.Parent = gui
+round(top, 15)
+outline(top, COLORS.Cyan, 0.72)
 
-local shopRemote = ReplicatedStorage:WaitForChild("AIUltimateRemotes"):WaitForChild("ShopPurchase") :: RemoteEvent
+local brand = text(top, "BUILD AN AI: ULTIMATE", 13, COLORS.Cyan, true)
+brand.Position = UDim2.fromOffset(13, 7)
+brand.Size = UDim2.new(1, -26, 0, 18)
+local cashLabel = text(top, "$500", 19, COLORS.White, true)
+cashLabel.Position = UDim2.fromOffset(13, 27)
+cashLabel.Size = UDim2.new(0.48, -10, 0, 24)
+local incomeLabel = text(top, "+5 / SEC", 12, COLORS.Green, true)
+incomeLabel.Position = UDim2.new(0.52, 0, 0, 31)
+incomeLabel.Size = UDim2.new(0.44, -10, 0, 18)
+incomeLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+-- Main content window
+local main = Instance.new("Frame")
+main.Name = "ManagementWindow"
+main.AnchorPoint = Vector2.new(0.5, 0)
+main.Position = UDim2.new(0.5, 0, 0, 76)
+main.Size = UDim2.new(1, -20, 1, -145)
+main.BackgroundColor3 = COLORS.Background
+main.BorderSizePixel = 0
+main.Parent = gui
+round(main, 17)
+outline(main, COLORS.Surface3, 0.35)
+
+local pageHeading = text(main, "COMMAND CENTER", 16, COLORS.White, true)
+pageHeading.Position = UDim2.fromOffset(15, 12)
+pageHeading.Size = UDim2.new(1, -30, 0, 24)
+local pageSubheading = text(main, "Your AI facility at a glance.", 11, COLORS.Muted, false)
+pageSubheading.Position = UDim2.fromOffset(15, 36)
+pageSubheading.Size = UDim2.new(1, -30, 0, 19)
+
+local pages = Instance.new("Frame")
+pages.Name = "Pages"
+pages.Position = UDim2.fromOffset(10, 63)
+pages.Size = UDim2.new(1, -20, 1, -73)
+pages.BackgroundTransparency = 1
+pages.Parent = main
+
+local function makePage(name: string)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = name
+    page.Size = UDim2.fromScale(1, 1)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 3
+    page.ScrollBarImageColor3 = COLORS.Cyan
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.CanvasSize = UDim2.fromOffset(0, 0)
+    page.Visible = false
+    page.Parent = pages
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 9)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = page
+    addPadding(page, 2)
+    return page
+end
+
+local homePage = makePage("Home")
+local buildPage = makePage("Build")
+local researchPage = makePage("Research")
+local workersPage = makePage("Workers")
+local shopPage = makePage("Shop")
+
+local function statCard(parent: Instance, titleText: string, valueText: string, accent: Color3)
+    local card = makeCard(parent, 75)
+    local title = text(card, titleText, 10, COLORS.Muted, true)
+    title.Position = UDim2.fromOffset(11, 10)
+    title.Size = UDim2.new(1, -22, 0, 16)
+    local value = text(card, valueText, 19, accent, true)
+    value.Position = UDim2.fromOffset(11, 31)
+    value.Size = UDim2.new(1, -22, 0, 29)
+    return value
+end
+
+local genValue = statCard(homePage, "AI GENERATION", "1 / 10", COLORS.Gold)
+local workerValue = statCard(homePage, "WORKFORCE", "0 / 12", COLORS.Cyan)
+local networkValue = statCard(homePage, "NETWORK", "STAGE 1  •  1 ROUTER", COLORS.Cyan)
+local powerValue = statCard(homePage, "POWER LOAD", "0 / 0", COLORS.Green)
+local heatValue = statCard(homePage, "THERMAL STATUS", "8%  •  NORMAL", COLORS.Green)
+local suppliesValue = statCard(homePage, "INVENTORY", "COMPUTE 0  •  CABLE 0  •  COOL 0", COLORS.White)
+
+local homeNote = makeCard(homePage, 68)
+local noteTitle = text(homeNote, "FACILITY STATUS", 10, COLORS.Cyan, true)
+noteTitle.Position = UDim2.fromOffset(11, 8)
+noteTitle.Size = UDim2.new(1, -22, 0, 16)
+local noteValue = text(homeNote, "Systems standing by.", 12, COLORS.White, false)
+noteValue.Position = UDim2.fromOffset(11, 28)
+noteValue.Size = UDim2.new(1, -22, 0, 30)
+
+-- Build page: live infrastructure telemetry and actionable guidance
+local buildPower = statCard(buildPage, "ELECTRICAL CAPACITY / DEMAND", "0 / 0", COLORS.Cyan)
+local buildHeat = statCard(buildPage, "FACILITY TEMPERATURE", "8%", COLORS.Green)
+local buildCable = statCard(buildPage, "DATA + POWER LINK", "DISCONNECTED", COLORS.Gold)
+local buildCooling = statCard(buildPage, "COOLING SYSTEM", "OFFLINE", COLORS.Gold)
+local buildHint = makeCard(buildPage, 92)
+local buildHintTitle = text(buildHint, "INFRASTRUCTURE CONTROL", 11, COLORS.Cyan, true)
+buildHintTitle.Position = UDim2.fromOffset(11, 9)
+buildHintTitle.Size = UDim2.new(1, -22, 0, 18)
+local buildHintText = text(buildHint, "Use the physical generator, cable port and cooling station on your plot. Generator upgrades are validated by the server.", 11, COLORS.White, false)
+buildHintText.Position = UDim2.fromOffset(11, 31)
+buildHintText.Size = UDim2.new(1, -22, 0, 51)
+
+-- Research page
+local researchGen = statCard(researchPage, "CURRENT AI GENERATION", "1 / 10", COLORS.Gold)
+local researchTraining = statCard(researchPage, "TRAINING PROCESS", "STANDBY", COLORS.Purple)
+local researchModules = statCard(researchPage, "AVAILABLE COMPUTE MODULES", "0", COLORS.Cyan)
+local researchHint = makeCard(researchPage, 88)
+local researchHintTitle = text(researchHint, "RESEARCH CONSOLE", 11, COLORS.Cyan, true)
+researchHintTitle.Position = UDim2.fromOffset(11, 9)
+researchHintTitle.Size = UDim2.new(1, -22, 0, 18)
+local researchHintText = text(researchHint, "Visit the AI Training console in your facility to start the next generation. Training requirements are checked on the server.", 11, COLORS.White, false)
+researchHintText.Position = UDim2.fromOffset(11, 31)
+researchHintText.Size = UDim2.new(1, -22, 0, 48)
+
+-- Workers page
+local workersCount = statCard(workersPage, "ACTIVE WORKERS", "0 / 12", COLORS.Cyan)
+local workersRoles = statCard(workersPage, "AVAILABLE JOB ROLES", "5 ROLES", COLORS.Purple)
+local workersHint = makeCard(workersPage, 100)
+local workersHintTitle = text(workersHint, "WORKFORCE MANAGEMENT", 11, COLORS.Cyan, true)
+workersHintTitle.Position = UDim2.fromOffset(11, 9)
+workersHintTitle.Size = UDim2.new(1, -22, 0, 18)
+local workersHintText = text(workersHint, "Hire workers at the physical hiring station on your plot. Roles currently include Engineer, Researcher, Technician, Security and Manager.", 11, COLORS.White, false)
+workersHintText.Position = UDim2.fromOffset(11, 31)
+workersHintText.Size = UDim2.new(1, -22, 0, 62)
+
+-- Shop page catalogue, purchase confirmation stays client-side only; server remains authoritative.
+local shopIntro = makeCard(shopPage, 55)
+local shopIntroText = text(shopIntro, "Expand your campus with production-boosting facilities.", 11, COLORS.Muted, false)
+shopIntroText.Position = UDim2.fromOffset(11, 10)
+shopIntroText.Size = UDim2.new(1, -22, 0, 35)
+
+local shopStatus = makeCard(shopPage, 48)
+local shopStatusText = text(shopStatus, "Select a facility to review its requirements.", 11, COLORS.Muted, false)
+shopStatusText.Position = UDim2.fromOffset(11, 7)
+shopStatusText.Size = UDim2.new(1, -22, 0, 34)
+
+local confirmOverlay = Instance.new("Frame")
+confirmOverlay.Name = "PurchaseConfirmation"
+confirmOverlay.Size = UDim2.fromScale(1, 1)
+confirmOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+confirmOverlay.BackgroundTransparency = 0.28
+confirmOverlay.Visible = false
+confirmOverlay.ZIndex = 30
+confirmOverlay.Parent = gui
+
+local confirmCard = Instance.new("Frame")
+confirmCard.AnchorPoint = Vector2.new(0.5, 0.5)
+confirmCard.Position = UDim2.fromScale(0.5, 0.5)
+confirmCard.Size = UDim2.new(1, -42, 0, 190)
+confirmCard.BackgroundColor3 = COLORS.Surface
+confirmCard.BorderSizePixel = 0
+confirmCard.ZIndex = 31
+confirmCard.Parent = confirmOverlay
+round(confirmCard, 16)
+outline(confirmCard, COLORS.Cyan, 0.25)
+
+local confirmTitle = text(confirmCard, "CONFIRM PURCHASE", 15, COLORS.Cyan, true)
+confirmTitle.Position = UDim2.fromOffset(14, 14)
+confirmTitle.Size = UDim2.new(1, -28, 0, 24)
+confirmTitle.ZIndex = 32
+local confirmDescription = text(confirmCard, "Purchase this facility?", 12, COLORS.White, false)
+confirmDescription.Position = UDim2.fromOffset(14, 45)
+confirmDescription.Size = UDim2.new(1, -28, 0, 48)
+confirmDescription.ZIndex = 32
+local confirmYes = button(confirmCard, "CONFIRM", COLORS.Blue, 40)
+confirmYes.Position = UDim2.new(0, 14, 1, -54)
+confirmYes.Size = UDim2.new(0.5, -19, 0, 40)
+confirmYes.ZIndex = 32
+local confirmNo = button(confirmCard, "CANCEL", COLORS.Surface3, 40)
+confirmNo.Position = UDim2.new(0.5, 5, 1, -54)
+confirmNo.Size = UDim2.new(0.5, -19, 0, 40)
+confirmNo.ZIndex = 32
+
+local selectedItem: any = nil
+local purchasePending = false
+
 for index, item in ipairs(Config.ShopItems) do
-    local card = Instance.new("Frame")
+    local card = makeCard(shopPage, 122)
     card.Name = item.Id
-    card.Size = UDim2.new(1, -4, 0, 112)
-    card.BackgroundColor3 = Color3.fromRGB(22, 42, 66)
-    card.BorderSizePixel = 0
-    card.LayoutOrder = index
-    card.Parent = shopList
-    corner(card, 11)
-
-    local title = Instance.new("TextLabel")
-    title.Position = UDim2.fromOffset(10, 7)
-    title.Size = UDim2.new(1, -112, 0, 25)
-    title.BackgroundTransparency = 1
-    title.Text = item.Name
-    title.TextColor3 = Config.Colors.White
-    title.TextSize = 14
-    title.Font = Enum.Font.GothamBold
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Parent = card
-
-    local description = Instance.new("TextLabel")
-    description.Position = UDim2.fromOffset(10, 34)
-    description.Size = UDim2.new(1, -112, 0, 42)
-    description.BackgroundTransparency = 1
-    description.Text = item.Description .. "\nRequires Gen " .. item.MinGeneration .. " + Stage " .. item.MinStage
-    description.TextColor3 = Config.Colors.Muted
-    description.TextSize = 10
-    description.TextWrapped = true
-    description.Font = Enum.Font.Gotham
-    description.TextXAlignment = Enum.TextXAlignment.Left
-    description.TextYAlignment = Enum.TextYAlignment.Top
-    description.Parent = card
-
-    local price = Instance.new("TextLabel")
-    price.Position = UDim2.fromOffset(10, 80)
-    price.Size = UDim2.new(1, -112, 0, 22)
-    price.BackgroundTransparency = 1
-    price.Text = "$" .. tostring(item.Price) .. "  |  +" .. tostring(item.ProductionBonus) .. "/sec"
-    price.TextColor3 = Config.Colors.Gold
-    price.TextSize = 11
-    price.Font = Enum.Font.GothamBold
-    price.TextXAlignment = Enum.TextXAlignment.Left
-    price.Parent = card
-
-    local buy = Instance.new("TextButton")
-    buy.Size = UDim2.fromOffset(88, 42)
-    buy.Position = UDim2.new(1, -98, 0.5, -21)
-    buy.BackgroundColor3 = Config.Colors.Blue
-    buy.Text = "BUY"
-    buy.TextColor3 = Config.Colors.White
-    buy.TextSize = 13
-    buy.Font = Enum.Font.GothamBold
-    buy.Parent = card
-    corner(buy, 9)
+    card.LayoutOrder = index + 2
+    local titleLabel = text(card, item.Name, 13, COLORS.White, true)
+    titleLabel.Position = UDim2.fromOffset(11, 9)
+    titleLabel.Size = UDim2.new(1, -22, 0, 20)
+    local desc = text(card, item.Description, 10, COLORS.Muted, false)
+    desc.Position = UDim2.fromOffset(11, 32)
+    desc.Size = UDim2.new(1, -22, 0, 30)
+    local requirement = text(card, "GEN " .. item.MinGeneration .. "  •  STAGE " .. item.MinStage .. "  •  +" .. item.ProductionBonus .. " / SEC", 10, COLORS.Gold, true)
+    requirement.Position = UDim2.fromOffset(11, 65)
+    requirement.Size = UDim2.new(1, -22, 0, 18)
+    local buy = button(card, "REVIEW  •  $" .. tostring(item.Price), COLORS.Blue, 30)
+    buy.Position = UDim2.new(0, 11, 1, -38)
+    buy.Size = UDim2.new(1, -22, 0, 30)
     buy.Activated:Connect(function()
-        shopStatus.Text = "Checking requirements..."
-        shopRemote:FireServer(item.Id)
+        selectedItem = item
+        confirmTitle.Text = "PURCHASE " .. string.upper(item.Name)
+        confirmDescription.Text = "$" .. tostring(item.Price) .. "  •  +" .. tostring(item.ProductionBonus) .. " production/sec\nRequires AI Gen " .. item.MinGeneration .. " and Stage " .. item.MinStage .. "."
+        confirmOverlay.Visible = true
+        confirmCard.Size = UDim2.new(1, -42, 0, 176)
     end)
 end
 
-shopButton.Activated:Connect(function()
-    shopFrame.Visible = not shopFrame.Visible
+confirmNo.Activated:Connect(function()
+    confirmOverlay.Visible = false
+    selectedItem = nil
 end)
-closeShop.Activated:Connect(function()
-    shopFrame.Visible = false
+confirmYes.Activated:Connect(function()
+    if not selectedItem or purchasePending then return end
+    purchasePending = true
+    confirmYes.Text = "SENDING..."
+    shopStatusText.Text = "Purchase request sent. Waiting for server..."
+    shopRemote:FireServer(selectedItem.Id)
+    confirmOverlay.Visible = false
+    selectedItem = nil
+    task.delay(2, function()
+        purchasePending = false
+        if confirmYes.Parent then confirmYes.Text = "CONFIRM" end
+    end)
 end)
+
+-- Toast notifications
+local toast = Instance.new("TextLabel")
+toast.Name = "NotificationToast"
+toast.AnchorPoint = Vector2.new(0.5, 0)
+toast.Position = UDim2.new(0.5, 0, 0, 143)
+toast.Size = UDim2.new(1, -34, 0, 38)
+toast.BackgroundColor3 = COLORS.Surface3
+toast.BackgroundTransparency = 0.05
+toast.BorderSizePixel = 0
+toast.Text = ""
+toast.TextColor3 = COLORS.White
+toast.TextSize = 11
+toast.Font = Enum.Font.GothamBold
+toast.TextWrapped = true
+toast.Visible = false
+toast.ZIndex = 25
+toast.Parent = gui
+round(toast, 10)
+outline(toast, COLORS.Cyan, 0.5)
+local toastToken = 0
+local function notify(message: string, success: boolean?)
+    toastToken += 1
+    local token = toastToken
+    toast.Text = message
+    toast.TextColor3 = success == false and COLORS.Red or COLORS.White
+    toast.Visible = true
+    toast.BackgroundTransparency = 0.05
+    task.delay(3, function()
+        if token == toastToken and toast.Parent then
+            local tween = TweenService:Create(toast, TweenInfo.new(0.2), {BackgroundTransparency = 1, TextTransparency = 1})
+            tween:Play()
+            tween.Completed:Wait()
+            if token == toastToken then
+                toast.Visible = false
+                toast.TextTransparency = 0
+            end
+        end
+    end)
+end
+
 shopRemote.OnClientEvent:Connect(function(kind, message)
     if kind == "Result" and typeof(message) == "string" then
-        shopStatus.Text = message
+        shopStatusText.Text = message
+        notify(message, not string.find(string.lower(message), "not") and not string.find(string.lower(message), "failed"))
     end
 end)
+
+-- Bottom navigation
+local nav = Instance.new("Frame")
+nav.Name = "BottomNavigation"
+nav.AnchorPoint = Vector2.new(0.5, 1)
+nav.Position = UDim2.new(0.5, 0, 1, -8)
+nav.Size = UDim2.new(1, -20, 0, 54)
+nav.BackgroundColor3 = COLORS.Surface
+nav.BorderSizePixel = 0
+nav.Parent = gui
+round(nav, 15)
+outline(nav, COLORS.Cyan, 0.72)
+
+local navLayout = Instance.new("UIListLayout")
+navLayout.FillDirection = Enum.FillDirection.Horizontal
+navLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+navLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+navLayout.Padding = UDim.new(0, 5)
+navLayout.Parent = nav
+addPadding(nav, 6)
+
+local navItems = {
+    {Name = "HOME", Page = homePage, Heading = "COMMAND CENTER", Sub = "Your AI facility at a glance.", Accent = COLORS.Cyan},
+    {Name = "BUILD", Page = buildPage, Heading = "INFRASTRUCTURE", Sub = "Power, cooling and network systems.", Accent = COLORS.Green},
+    {Name = "RESEARCH", Page = researchPage, Heading = "AI RESEARCH", Sub = "Train and advance your AI generation.", Accent = COLORS.Gold},
+    {Name = "WORKERS", Page = workersPage, Heading = "WORKFORCE", Sub = "Manage your facility team.", Accent = COLORS.Purple},
+    {Name = "SHOP", Page = shopPage, Heading = "FACILITY SHOP", Sub = "Purchase buildings and expand production.", Accent = COLORS.Cyan},
+}
+local navButtons: {TextButton} = {}
+local activePage = homePage
+
+local function selectPage(item: any)
+    activePage = item.Page
+    for _, page in ipairs({homePage, buildPage, researchPage, workersPage, shopPage}) do
+        page.Visible = page == activePage
+    end
+    pageHeading.Text = item.Heading
+    pageSubheading.Text = item.Sub
+    for i, navButton in ipairs(navButtons) do
+        local chosen = navItems[i].Page == activePage
+        navButton.BackgroundColor3 = chosen and COLORS.Surface3 or COLORS.Surface
+        navButton.TextColor3 = chosen and navItems[i].Accent or COLORS.Muted
+    end
+end
+
+for _, item in ipairs(navItems) do
+    local b = Instance.new("TextButton")
+    b.Name = item.Name .. "Tab"
+    b.AutoButtonColor = false
+    b.BackgroundColor3 = COLORS.Surface
+    b.BorderSizePixel = 0
+    b.Size = UDim2.new(0.2, -5, 1, 0)
+    b.Text = item.Name
+    b.TextColor3 = COLORS.Muted
+    b.TextSize = 9
+    b.Font = Enum.Font.GothamBold
+    b.Parent = nav
+    round(b, 10)
+    table.insert(navButtons, b)
+    b.Activated:Connect(function() selectPage(item) end)
+end
+selectPage(navItems[1])
+
+-- Live telemetry from server-owned attributes
+local function attributeNumber(name: string, fallback: number): number
+    local value = player:GetAttribute(name)
+    return typeof(value) == "number" and value or fallback
+end
 
 local function updateCash()
     local stats = player:FindFirstChild("leaderstats")
     local cash = stats and stats:FindFirstChild("Cash")
-    if cash and cash:IsA("IntValue") then cashLabel.Text = "$" .. tostring(cash.Value) end
+    if cash and cash:IsA("IntValue") then
+        cashLabel.Text = "$" .. tostring(cash.Value)
+    end
 end
+
 local function updateStats()
-    local production = player:GetAttribute("Production") or Config.StartingProduction
-    local efficiency = player:GetAttribute("PowerEfficiency") or 1
+    local production = attributeNumber("Production", Config.StartingProduction)
+    local efficiency = attributeNumber("PowerEfficiency", 1)
     local effectiveProduction = math.floor(production * efficiency)
-    local gen = player:GetAttribute("AIGeneration") or 1
-    local workers = player:GetAttribute("WorkerCount") or 0
-    local compute = player:GetAttribute("ComputeModules") or 0
-    local cables = player:GetAttribute("CableSpools") or 0
-    local cooling = player:GetAttribute("CoolingUnits") or 0
+    local generation = attributeNumber("AIGeneration", 1)
+    local workers = attributeNumber("WorkerCount", 0)
+    local compute = attributeNumber("ComputeModules", 0)
+    local cables = attributeNumber("CableSpools", 0)
+    local cooling = attributeNumber("CoolingUnits", 0)
+    local stage = attributeNumber("NetworkStage", 1)
+    local routers = attributeNumber("RouterCount", 1)
+    local ports = attributeNumber("TotalRouterPorts", 10)
+    local capacity = attributeNumber("PowerCapacity", 0)
+    local demand = attributeNumber("PowerDemand", 0)
+    local heat = math.floor(attributeNumber("Heat", 0))
     local linked = player:GetAttribute("CablesConnected") == true
     local cooled = player:GetAttribute("CoolingOnline") == true
-    local busy = player:GetAttribute("AITraining") == true
-    local dc = player:GetAttribute("DataCenterUnlocked") == true
-    local stage = player:GetAttribute("NetworkStage") or 1
-    local routers = player:GetAttribute("RouterCount") or 1
-    local ports = player:GetAttribute("TotalRouterPorts") or 10
-    local capacity = player:GetAttribute("PowerCapacity") or 0
-    local demand = player:GetAttribute("PowerDemand") or 0
-    local heat = math.floor(player:GetAttribute("Heat") or 0)
+    local training = player:GetAttribute("AITraining") == true
     local overheated = player:GetAttribute("Overheated") == true
-    outputLabel.Text = "OUTPUT  +" .. tostring(effectiveProduction) .. " / SEC"
-    genLabel.Text = "AI GENERATION  " .. tostring(gen) .. " / 10"
-    workerLabel.Text = "WORKERS  " .. tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
-    suppliesLabel.Text = "COMPUTE " .. compute .. " | CABLE " .. cables .. " | COOL " .. cooling
-    linkLabel.Text = linked and (cooled and "POWER + DATA / COOLING ONLINE" or "CABLE LINK / ONLINE") or "INFRASTRUCTURE / OFFLINE"
-    linkLabel.TextColor3 = linked and Config.Colors.Cyan or Config.Colors.Muted
-    trainingLabel.Text = busy and "AI TRAINING / RUNNING" or "AI TRAINING / STANDBY"
-    facilityLabel.Text = dc and "ULTIMATE AI DATA CENTER" or "FACILITY / RESEARCH LAB"
-    networkLabel.Text = "NETWORK STAGE " .. stage .. "/5 | " .. routers .. " ROUTERS | " .. ports .. " PORTS"
-    powerLabel.Text = (overheated and "OVERHEATED  /  " or "POWER  ") .. demand .. "/" .. capacity .. " | HEAT " .. heat .. "%"
-    powerLabel.TextColor3 = overheated and Color3.fromRGB(255, 75, 75) or (heat >= 75 and Config.Colors.Gold or Config.Colors.Cyan)
+    local unlocked = player:GetAttribute("DataCenterUnlocked") == true
+
+    incomeLabel.Text = "+" .. tostring(effectiveProduction) .. " / SEC"
+    genValue.Text = tostring(generation) .. " / 10"
+    workerValue.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
+    networkValue.Text = "STAGE " .. stage .. "  •  " .. routers .. " ROUTER(S)"
+    powerValue.Text = tostring(demand) .. " / " .. tostring(capacity)
+    heatValue.Text = tostring(heat) .. "%  •  " .. (overheated and "OVERHEATED" or "NORMAL")
+    heatValue.TextColor3 = overheated and COLORS.Red or (heat >= 75 and COLORS.Gold or COLORS.Green)
+    suppliesValue.Text = "COMPUTE " .. compute .. "  •  CABLE " .. cables .. "  •  COOL " .. cooling
+    noteValue.Text = unlocked and "Ultimate AI Data Center unlocked." or (training and "AI training is currently running." or "Facility systems are ready for your next upgrade.")
+    buildPower.Text = tostring(demand) .. " / " .. tostring(capacity)
+    buildHeat.Text = tostring(heat) .. "%  •  " .. (overheated and "OVERHEATED" or "STABLE")
+    buildHeat.TextColor3 = overheated and COLORS.Red or (heat >= 75 and COLORS.Gold or COLORS.Green)
+    buildCable.Text = linked and "CONNECTED" or "DISCONNECTED"
+    buildCable.TextColor3 = linked and COLORS.Green or COLORS.Gold
+    buildCooling.Text = cooled and "ONLINE" or "OFFLINE"
+    buildCooling.TextColor3 = cooled and COLORS.Green or COLORS.Gold
+    researchGen.Text = tostring(generation) .. " / 10"
+    researchTraining.Text = training and "TRAINING..." or "STANDBY"
+    researchModules.Text = tostring(compute)
+    workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
 end
-task.spawn(function()
-    local stats = player:WaitForChild("leaderstats",20)
-    if not stats then return end
-    local cash = stats:WaitForChild("Cash",20)
-    if cash and cash:IsA("IntValue") then updateCash(); cash:GetPropertyChangedSignal("Value"):Connect(updateCash) end
-end)
-for _, key in ipairs({"Production","AIGeneration","WorkerCount","ComputeModules","CableSpools","CoolingUnits","CablesConnected","CoolingOnline","AITraining","DataCenterUnlocked","NetworkStage","RouterCount","TotalRouterPorts","PowerCapacity","PowerDemand","Heat","Overheated","PowerEfficiency"}) do
+
+local attributeKeys = {
+    "Production", "PowerEfficiency", "AIGeneration", "WorkerCount", "ComputeModules",
+    "CableSpools", "CoolingUnits", "NetworkStage", "RouterCount", "TotalRouterPorts",
+    "PowerCapacity", "PowerDemand", "Heat", "CablesConnected", "CoolingOnline",
+    "AITraining", "Overheated", "DataCenterUnlocked",
+}
+for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
 end
+
+task.spawn(function()
+    local stats = player:WaitForChild("leaderstats", 20)
+    if not stats then return end
+    local cash = stats:WaitForChild("Cash", 20)
+    if cash and cash:IsA("IntValue") then
+        updateCash()
+        cash:GetPropertyChangedSignal("Value"):Connect(updateCash)
+    end
+end)
+
 updateStats()
-print("Build an AI: Ultimate generation HUD loaded.")
+updateCash()
+print("Build an AI: Ultimate UI Version 3.0 loaded.")
