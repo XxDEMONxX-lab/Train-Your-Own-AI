@@ -58,6 +58,80 @@ function AntiCheatService.AllowRemote(player: Player, key: string, limit: number
     return true
 end
 
+local function isFiniteNumber(value: any): boolean
+    return typeof(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function validatePlayerState(player: Player)
+    if not player.Parent or isExempt(player) then return end
+
+    local cash = player:FindFirstChild("leaderstats")
+    cash = cash and cash:FindFirstChild("Cash")
+    if not cash or not cash:IsA("IntValue") then
+        AntiCheatService.Flag(player, "Missing or invalid server cash value", 3)
+        return
+    end
+    if cash.Value < 0 or cash.Value > 2000000000 then
+        AntiCheatService.Flag(player, "Cash value outside permitted bounds", 3)
+        return
+    end
+
+    local generation = player:GetAttribute("AIGeneration")
+    local upgrades = player:GetAttribute("UpgradeLevel")
+    local workers = player:GetAttribute("WorkerCount")
+    local production = player:GetAttribute("Production")
+    local shopBonus = player:GetAttribute("ShopProductionBonus") or 0
+
+    if not isFiniteNumber(generation) or generation % 1 ~= 0
+        or generation < 1 or generation > Config.MaxAIGeneration then
+        AntiCheatService.Flag(player, "Invalid AI generation state", 3)
+        return
+    end
+    if not isFiniteNumber(upgrades) or upgrades % 1 ~= 0
+        or upgrades < 0 or upgrades > Config.MaxUpgradeLevel then
+        AntiCheatService.Flag(player, "Invalid research upgrade state", 3)
+        return
+    end
+    if not isFiniteNumber(workers) or workers % 1 ~= 0
+        or workers < 0 or workers > Config.MaxWorkers then
+        AntiCheatService.Flag(player, "Invalid workforce state", 3)
+        return
+    end
+    if not isFiniteNumber(shopBonus) or shopBonus < 0 or shopBonus > 10000 then
+        AntiCheatService.Flag(player, "Invalid facility production bonus", 3)
+        return
+    end
+
+    local expectedBase = Config.StartingProduction
+        + upgrades * Config.UpgradeBonus
+        + workers * Config.WorkerProductionBonus
+        + shopBonus
+    local generationMultiplier = 1 + (generation - 1) * Config.GenerationProductionBonus
+    local dataCenterMultiplier = player:GetAttribute("DataCenterUnlocked") == true
+        and Config.DataCenterProductionMultiplier or 1
+    local expectedProduction = math.floor(expectedBase * generationMultiplier * dataCenterMultiplier)
+    if not isFiniteNumber(production) or production ~= expectedProduction then
+        AntiCheatService.Flag(player, "Server progression and production values do not match", 3)
+        return
+    end
+
+    for _, attributeName in ipairs({"ComputeModules", "CableSpools", "CoolingUnits"}) do
+        local amount = player:GetAttribute(attributeName)
+        if amount ~= nil and (not isFiniteNumber(amount) or amount % 1 ~= 0 or amount < 0 or amount > 100000) then
+            AntiCheatService.Flag(player, "Invalid inventory amount: " .. attributeName, 3)
+            return
+        end
+    end
+
+    for _, attributeName in ipairs({"CablesConnected", "CoolingOnline", "AITraining", "DataCenterUnlocked"}) do
+        local value = player:GetAttribute(attributeName)
+        if value ~= nil and typeof(value) ~= "boolean" then
+            AntiCheatService.Flag(player, "Invalid boolean progression flag: " .. attributeName, 3)
+            return
+        end
+    end
+end
+
 local function watchCharacter(player: Player, character: Model)
     local root = character:WaitForChild("HumanoidRootPart", 10)
     local humanoid = character:WaitForChild("Humanoid", 10)
@@ -109,8 +183,16 @@ function AntiCheatService.Init()
     for _, player in ipairs(Players:GetPlayers()) do watchPlayer(player) end
 
     local accumulator = 0
+    local integrityAccumulator = 0
     RunService.Heartbeat:Connect(function(deltaTime)
         accumulator += deltaTime
+        integrityAccumulator += deltaTime
+        if integrityAccumulator >= 2 then
+            integrityAccumulator = 0
+            for _, player in ipairs(Players:GetPlayers()) do
+                validatePlayerState(player)
+            end
+        end
         if accumulator < 0.5 then return end
         accumulator = 0
         local now = os.clock()
