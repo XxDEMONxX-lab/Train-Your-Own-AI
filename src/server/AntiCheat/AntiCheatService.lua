@@ -7,7 +7,7 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared
 local AntiCheatService = {}
 local started = false
 local remoteWindows: {[Player]: {[string]: {startedAt: number, count: number}}} = {}
-local strikes: {[Player]: {points: number, lastDecay: number, movementHits: number}} = {}
+local strikes: {[Player]: {points: number, lastDecay: number, movementHits: number, kicked: boolean}} = {}
 local lastPositions: {[Player]: {position: Vector3, time: number, graceUntil: number}} = {}
 local exempt: {[number]: boolean} = {}
 
@@ -18,7 +18,7 @@ end
 local function stateFor(player: Player)
     local state = strikes[player]
     if not state then
-        state = {points = 0, lastDecay = os.clock(), movementHits = 0}
+        state = {points = 0, lastDecay = os.clock(), movementHits = 0, kicked = false}
         strikes[player] = state
     end
     return state
@@ -27,20 +27,13 @@ end
 function AntiCheatService.Flag(player: Player, reason: string, points: number?)
     if not player.Parent or isExempt(player) then return end
     local state = stateFor(player)
-    local now = os.clock()
-    local decay = math.floor((now - state.lastDecay) / 30)
-    if decay > 0 then
-        state.points = math.max(0, state.points - decay)
-        state.lastDecay = now
-    end
-    local weight = points or 1
-    state.points += weight
-    warn(string.format("[AntiCheat] %s (%d): %s | risk=%d", player.Name, player.UserId, reason, state.points))
+    if state.kicked then return end
+
+    state.points += points or 1
+    state.kicked = true
+    warn(string.format("[AntiCheat] Kicking %s (%d): %s | risk=%d", player.Name, player.UserId, reason, state.points))
     player:SetAttribute("AntiCheatRisk", state.points)
-    if state.points >= 10 then
-        warn("[AntiCheat] Removing player after repeated high-confidence detections: " .. player.Name)
-        player:Kick("Repeated suspicious activity was detected. If this was a mistake, contact the game developer.")
-    end
+    player:Kick("Don't ever cheat in my game again.")
 end
 
 -- Token-bucket-style window limiter for client-triggered remotes.
