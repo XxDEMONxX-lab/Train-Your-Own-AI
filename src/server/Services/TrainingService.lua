@@ -17,7 +17,7 @@ local function updateProduction(player: Player)
     player:SetAttribute("Production", math.floor(base * (1 + (gen - 1) * Config.GenerationProductionBonus) * dc))
 end
 function TrainingService.BindPlayer(player: Player, plot)
-    player:SetAttribute("AIGeneration", 1)
+    if player:GetAttribute("AIGeneration") == nil then player:SetAttribute("AIGeneration", 1) end
     player:SetAttribute("AITraining", false)
     local prompt = plot.TrainingPrompt
     local function refresh()
