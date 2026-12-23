@@ -1,4 +1,4 @@
-# Train Your Own AI — UI Version 4.0 + Gameplay Expansion
+# Train Your Own AI — UI Version 6.0 + Gameplay Expansion
 
 A Roblox computer-building, AI-training and data-center tycoon simulator built with Luau.
 
@@ -16,6 +16,16 @@ A Roblox computer-building, AI-training and data-center tycoon simulator built w
 - Toast notifications, responsive scaling and animated button feedback.
 - Facility shop refactored to a single server remote listener instead of one listener per player.
 - DataStore access must be enabled in Studio for testing; published experience permissions and runtime testing are still required.
+
+## UI Version 6.0
+- Redesigned command-center home overview with model quality, dataset size, server health and live training progress.
+- Expanded Build diagnostics for installed hardware, cable links, power, cooling and breaker state.
+- Expanded AI Training progress display and Data Center health/dataset monitoring.
+- Added a first-session facility tutorial after initial model naming.
+- Added a local notification history and achievement-unlock celebrations.
+- Added a UI animation toggle and retained responsive mobile scaling.
+- Added a daily-rewards preview panel; daily claim rewards are intentionally not active until a server-authoritative claim, cooldown and persistent reward ledger are implemented.
+- All displayed progression is read from server-owned player attributes. The UI does not grant currency, items, achievements or progression.
 
 ## Power, thermal and workforce simulation
 - Server-authoritative power capacity and facility demand calculations.
