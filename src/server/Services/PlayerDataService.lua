@@ -126,8 +126,6 @@ function DataService.SavePlayer(player: Player): boolean
         PowerLevel = player:GetAttribute("PowerLevel") or data.PowerLevel,
         HardwareParts = player:GetAttribute("HardwareParts") or data.HardwareParts,
         PatchCables = player:GetAttribute("PatchCables") or data.PatchCables,
-        HardwareParts = player:GetAttribute("HardwareParts") or data.HardwareParts,
-        PatchCables = player:GetAttribute("PatchCables") or data.PatchCables,
         BestModelScore = player:GetAttribute("BestModelScore") or data.BestModelScore,
         LastModelScore = player:GetAttribute("LastModelScore") or data.LastModelScore,
         LastModelGrade = player:GetAttribute("LastModelGrade") or data.LastModelGrade,
