@@ -693,7 +693,7 @@ local function updateStats()
     buildPatchLinks.TextColor3 = patchLinks==4 and COLORS.Green or COLORS.Gold
     buildBreaker.Text = tripped and "TRIPPED • RESET REQUIRED" or "ONLINE"
     buildBreaker.TextColor3 = tripped and COLORS.Red or COLORS.Green
-    buildBenchmark.Text = typeof(grade)=="string" and (grade .. " GRADE • " .. tostring(score) .. " PTS") or "NOT TESTED"
+    buildBenchmark.Text = typeof(grade)=="string" and grade~="" and (grade .. " GRADE • " .. tostring(score) .. " PTS") or "NOT TESTED"
     buildConstruction.Text = built and "COMPLETE" or (construction and (tostring(attributeNumber("ConstructionProgress",0)) .. "% BUILT") or (landOwned and (player:GetAttribute("ArchitectHired")==true and (player:GetAttribute("ConstructionCrewHired")==true and "CREW READY" or "ARCHITECT HIRED") or "LAND PURCHASED") or "LAND NOT PURCHASED"))
     buildConstruction.TextColor3 = built and COLORS.Green or COLORS.Gold
     researchGen.Text = tostring(generation) .. " / 10"
