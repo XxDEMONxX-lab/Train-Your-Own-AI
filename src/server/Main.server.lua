@@ -60,6 +60,7 @@ end
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
     GameplayExpansionService.Release(player)
+    DataCenterService.Release(player)
     WorkerService.Release(player)
     ShopService.Release(player)
     PlotService.Release(player)
