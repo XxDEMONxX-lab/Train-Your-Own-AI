@@ -142,8 +142,12 @@ local function createPlot(index: number)
             port:SetAttribute("PortNumber", portIndex)
             port:SetAttribute("Connected", false)
         end
-        for _, part in ipairs(routerModel:GetDescendants()) do
-            if part:IsA("BasePart") then part.Transparency = routerIndex == 1 and 0 or 1 end
+        for _, item in ipairs(routerModel:GetDescendants()) do
+            if item:IsA("BasePart") then
+                item.Transparency = routerIndex == 1 and 0 or 1
+            elseif item:IsA("BillboardGui") then
+                item.Enabled = routerIndex == 1
+            end
         end
         routerModel:SetAttribute("Active", routerIndex == 1)
         routerUnits[routerIndex] = routerModel
