@@ -1,6 +1,6 @@
 --!strict
 -- Manual hardware assembly, patch-cable routing, breaker safety, AI testing,
--- global Top Models board and desert data-center construction.
+-- global Top Models leaderboard and physical AI assembly systems.
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
