@@ -40,6 +40,9 @@ local function normalize(raw: any)
     result.ComputeModules = boundedInteger(raw.ComputeModules, 0, 0, 100000)
     result.CableSpools = boundedInteger(raw.CableSpools, 0, 0, 100000)
     result.CoolingUnits = boundedInteger(raw.CoolingUnits, 0, 0, 100000)
+    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Hardware_FAN","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK"}) do
+        result[key] = raw[key] == true
+    end
     result.CablesConnected = raw.CablesConnected == true
     result.CoolingOnline = raw.CoolingOnline == true
     -- The final facility is valid only when both progression gates are complete.
