@@ -142,9 +142,19 @@ function Service.BindPlayer(player: Player, plot)
         player:SetAttribute("ActiveContract", true)
         player:SetAttribute("ContractProgress", 0)
         refreshPrompts()
+        task.spawn(function()
+            local startedAt = os.clock()
+            while player.Parent and bound[player] and player:GetAttribute("ActiveContract") == true do
+                local progress = math.clamp(math.floor(((os.clock() - startedAt) / Config.ContractDurationSeconds) * 100), 0, 99)
+                player:SetAttribute("ContractProgress", progress)
+                if progress >= 99 then break end
+                task.wait(1)
+            end
+        end)
         task.delay(Config.ContractDurationSeconds, function()
             if not player.Parent or not bound[player] then return end
             player:SetAttribute("ActiveContract", false)
+            player:SetAttribute("ContractProgress", 100)
             if player:GetAttribute("ServerHealth") and player:GetAttribute("ServerHealth") >= 30 then
                 local payout = math.floor(350 + generation * 240 + quality * 18 + hardware * 12)
                 local cash = EconomyService.GetCash(player)
@@ -180,7 +190,7 @@ function Service.BindPlayer(player: Player, plot)
 
     task.spawn(function()
         while player.Parent and bound[player] do
-            task.wait(60)
+            task.wait(Config.ServerHealthTickSeconds)
             if not player.Parent or not bound[player] then break end
             local workers = player:GetAttribute("WorkerCount") or 0
             local researchers = countRole(workers, "Researcher")
