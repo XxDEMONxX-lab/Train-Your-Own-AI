@@ -1,5 +1,5 @@
 --!strict
--- Train Your Own AI | UI Version 6.0
+-- Train Your Own AI | UX Version 8.0
 -- Mobile-first management interface. Gameplay remains server-authoritative.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -314,6 +314,13 @@ trainingProgressFill.BackgroundColor3 = COLORS.Purple
 trainingProgressFill.BorderSizePixel = 0
 trainingProgressFill.Parent = trainingProgressBack
 round(trainingProgressFill, 6)
+local trainingHistoryCard = makeCard(researchPage, 94)
+local trainingHistoryTitle = text(trainingHistoryCard, "RECENT TRAINING / BENCHMARK HISTORY", 10, COLORS.Cyan, true)
+trainingHistoryTitle.Position = UDim2.fromOffset(11, 8)
+trainingHistoryTitle.Size = UDim2.new(1, -22, 0, 16)
+local trainingHistoryText = text(trainingHistoryCard, "History starts tracking during this session.", 10, COLORS.Muted, false)
+trainingHistoryText.Position = UDim2.fromOffset(11, 29)
+trainingHistoryText.Size = UDim2.new(1, -22, 0, 55)
 local researchHint = makeCard(researchPage, 88)
 local researchHintTitle = text(researchHint, "RESEARCH CONSOLE", 11, COLORS.Cyan, true)
 researchHintTitle.Position = UDim2.fromOffset(11, 9)
@@ -371,6 +378,13 @@ local dcHint = makeCard(dataCenterPage, 86)
 local dcHintText = text(dcHint, "Reach Generation 9 to open the multi-floor Stage 5 data center. Generation 10 + Research Level 10 unlocks the Ultimate AI Core bonus. AI models train digitally on GPU clusters.", 11, COLORS.White, false)
 dcHintText.Position = UDim2.fromOffset(11, 12)
 dcHintText.Size = UDim2.new(1, -22, 0, 62)
+local dcAlerts = makeCard(dataCenterPage, 76)
+local dcAlertsTitle = text(dcAlerts, "OPERATIONS ALERTS", 10, COLORS.Gold, true)
+dcAlertsTitle.Position = UDim2.fromOffset(11, 8)
+dcAlertsTitle.Size = UDim2.new(1, -22, 0, 16)
+local dcAlertsText = text(dcAlerts, "No critical alerts detected.", 10, COLORS.White, false)
+dcAlertsText.Position = UDim2.fromOffset(11, 29)
+dcAlertsText.Size = UDim2.new(1, -22, 0, 38)
 
 local achievementCards: {[string]: TextLabel} = {}
 local achievementStates: {[string]: boolean} = {}
@@ -523,6 +537,65 @@ shopStatus.LayoutOrder = 3
 local shopStatusText = text(shopStatus, "Select a facility to review its requirements.", 11, COLORS.Muted, false)
 shopStatusText.Position = UDim2.fromOffset(11, 7)
 shopStatusText.Size = UDim2.new(1, -22, 0, 34)
+local shopCompare = makeCard(shopPage, 72)
+shopCompare.LayoutOrder = 4
+local shopCompareTitle = text(shopCompare, "UPGRADE VALUE GUIDE", 10, COLORS.Cyan, true)
+shopCompareTitle.Position = UDim2.fromOffset(11, 7)
+shopCompareTitle.Size = UDim2.new(1, -22, 0, 16)
+local shopCompareText = text(shopCompare, "Compare facility cost, production gain and estimated payback.", 10, COLORS.White, false)
+shopCompareText.Position = UDim2.fromOffset(11, 27)
+shopCompareText.Size = UDim2.new(1, -22, 0, 36)
+local shopFilterCard = makeCard(shopPage, 44)
+shopFilterCard.LayoutOrder = 5
+local shopSearch = Instance.new("TextBox")
+shopSearch.Name = "ShopSearch"
+shopSearch.Position = UDim2.fromOffset(9, 6)
+shopSearch.Size = UDim2.new(0.48, -9, 0, 32)
+shopSearch.BackgroundColor3 = COLORS.Surface3
+shopSearch.BorderSizePixel = 0
+shopSearch.PlaceholderText = "Search facilities"
+shopSearch.PlaceholderColor3 = COLORS.Muted
+shopSearch.Text = ""
+shopSearch.TextColor3 = COLORS.White
+shopSearch.TextSize = 10
+shopSearch.Font = Enum.Font.Gotham
+shopSearch.ClearTextOnFocus = false
+shopSearch.Parent = shopFilterCard
+round(shopSearch, 8)
+local shopFilterButton = button(shopFilterCard, "ALL ITEMS", COLORS.Blue, 32)
+shopFilterButton.Position = UDim2.new(0.52, 0, 0, 6)
+shopFilterButton.Size = UDim2.new(0.45, -9, 0, 32)
+local shopFilterMode = "ALL"
+local shopCards: {any} = {}
+local function refreshShopFilters()
+    local query = string.lower(shopSearch.Text)
+    local cashAmount = 0
+    local stats = player:FindFirstChild("leaderstats")
+    local cashValue = stats and stats:FindFirstChild("Cash")
+    if cashValue and cashValue:IsA("IntValue") then cashAmount = cashValue.Value end
+    local generationValue = player:GetAttribute("AIGeneration")
+    local stageValue = player:GetAttribute("NetworkStage")
+    local generation = typeof(generationValue) == "number" and generationValue or 1
+    local stage = typeof(stageValue) == "number" and stageValue or 1
+    for _, entry in ipairs(shopCards) do
+        local item = entry.Item
+        local eligible = generation >= item.MinGeneration and stage >= item.MinStage
+        local affordable = cashAmount >= item.Price
+        local matchesSearch = query == "" or string.find(string.lower(item.Name .. " " .. item.Description), query, 1, true) ~= nil
+        local matchesMode = shopFilterMode == "ALL"
+            or (shopFilterMode == "AFFORDABLE" and affordable)
+            or (shopFilterMode == "UNLOCKED" and eligible)
+        entry.Card.Visible = matchesSearch and matchesMode
+        entry.Buy.Text = eligible and (affordable and ("REVIEW • $" .. tostring(item.Price)) or ("NEED $" .. tostring(item.Price - cashAmount))) or ("LOCKED • GEN " .. tostring(item.MinGeneration))
+        entry.Buy.BackgroundColor3 = eligible and (affordable and COLORS.Blue or COLORS.Surface3) or COLORS.Surface
+    end
+    shopFilterButton.Text = shopFilterMode
+end
+shopSearch:GetPropertyChangedSignal("Text"):Connect(refreshShopFilters)
+shopFilterButton.Activated:Connect(function()
+    shopFilterMode = shopFilterMode == "ALL" and "AFFORDABLE" or (shopFilterMode == "AFFORDABLE" and "UNLOCKED" or "ALL")
+    refreshShopFilters()
+end)
 
 local confirmOverlay = Instance.new("Frame")
 confirmOverlay.Name = "PurchaseConfirmation"
@@ -567,19 +640,21 @@ local purchasePending = false
 for index, item in ipairs(Config.ShopItems) do
     local card = makeCard(shopPage, 122)
     card.Name = item.Id
-    card.LayoutOrder = index + 3
+    card.LayoutOrder = index + 5
     local titleLabel = text(card, item.Name, 13, COLORS.White, true)
     titleLabel.Position = UDim2.fromOffset(11, 9)
     titleLabel.Size = UDim2.new(1, -22, 0, 20)
     local desc = text(card, item.Description, 10, COLORS.Muted, false)
     desc.Position = UDim2.fromOffset(11, 32)
     desc.Size = UDim2.new(1, -22, 0, 30)
-    local requirement = text(card, "GEN " .. item.MinGeneration .. "  •  STAGE " .. item.MinStage .. "  •  +" .. item.ProductionBonus .. " / SEC", 10, COLORS.Gold, true)
+    local payback = item.ProductionBonus > 0 and math.ceil(item.Price / item.ProductionBonus) or 0
+    local requirement = text(card, "GEN " .. item.MinGeneration .. " • STAGE " .. item.MinStage .. " • +" .. item.ProductionBonus .. "/SEC • ~" .. tostring(payback) .. " SEC PAYBACK", 9, COLORS.Gold, true)
     requirement.Position = UDim2.fromOffset(11, 65)
     requirement.Size = UDim2.new(1, -22, 0, 18)
     local buy = button(card, "REVIEW  •  $" .. tostring(item.Price), COLORS.Blue, 30)
     buy.Position = UDim2.new(0, 11, 1, -38)
     buy.Size = UDim2.new(1, -22, 0, 30)
+    table.insert(shopCards, {Item = item, Card = card, Buy = buy})
     buy.Activated:Connect(function()
         selectedItem = item
         confirmTitle.Text = "PURCHASE " .. string.upper(item.Name)
@@ -588,6 +663,8 @@ for index, item in ipairs(Config.ShopItems) do
         confirmCard.Size = UDim2.new(1, -42, 0, 176)
     end)
 end
+
+refreshShopFilters()
 
 confirmNo.Activated:Connect(function()
     confirmOverlay.Visible = false
@@ -874,6 +951,14 @@ local function updateStats()
     dcHealth.Text = tostring(serverHealth) .. "%"
     dcHealth.TextColor3 = serverHealth < 30 and COLORS.Red or (serverHealth < 60 and COLORS.Gold or COLORS.Green)
     dcDataset.Text = tostring(datasetQuality) .. " / 100"
+    local alertParts = {}
+    if serverHealth < 30 then table.insert(alertParts, "CRITICAL: server health below 30%. Repair the server.") end
+    if overheated then table.insert(alertParts, "Overheating detected. Restore cooling or reduce power demand.") end
+    if tripped then table.insert(alertParts, "Main breaker tripped. Reset it at the breaker panel.") end
+    if training and typeof(trainingPause) == "string" and trainingPause ~= "" then table.insert(alertParts, "Training paused: " .. trainingPause) end
+    dcAlertsText.Text = #alertParts > 0 and table.concat(alertParts, "\n") or "No critical alerts detected. Keep monitoring heat and server health."
+    dcAlertsText.TextColor3 = #alertParts > 0 and COLORS.Gold or COLORS.Green
+    refreshShopFilters()
     for _, definition in ipairs(achievementDefinitions) do
         local status = achievementCards[definition.Id]
         local unlocked = definition.Check()
@@ -1063,6 +1148,15 @@ quickResearch.Size = UDim2.new(0.31, -5, 0, 34)
 local quickShop = button(quickActions, "SHOP", COLORS.Surface3, 34)
 quickShop.Position = UDim2.new(0.69, 0, 0, 35)
 quickShop.Size = UDim2.new(0.31, -11, 0, 34)
+local assistantCard = makeCard(homePage, 88)
+assistantCard.Name = "FacilityAssistant"
+assistantCard.LayoutOrder = 2
+local assistantTitle = text(assistantCard, "FACILITY ASSISTANT", 10, COLORS.Purple, true)
+assistantTitle.Position = UDim2.fromOffset(11, 8)
+assistantTitle.Size = UDim2.new(1, -22, 0, 16)
+local assistantMessage = text(assistantCard, "Analyzing facility status...", 11, COLORS.White, false)
+assistantMessage.Position = UDim2.fromOffset(11, 29)
+assistantMessage.Size = UDim2.new(1, -22, 0, 48)
 quickBuild.Activated:Connect(function()
     selectPage(navItems[2])
 end)
@@ -1185,4 +1279,67 @@ selectPage = function(item: any)
     end
 end
 
-print("Train Your Own AI UI Version 7.0 loaded.")
+-- Facility Assistant: prioritize actionable blockers and explain their cause.
+local function refreshFacilityAssistant()
+    local health = attributeNumber("ServerHealth", 100)
+    local heat = attributeNumber("Heat", 0)
+    local generation = attributeNumber("AIGeneration", 1)
+    local researchLevel = attributeNumber("UpgradeLevel", 0)
+    local paused = player:GetAttribute("TrainingPausedReason")
+    if player:GetAttribute("PowerTripped") == true then
+        assistantMessage.Text = "Power breaker is tripped. Reset the main breaker before relying on normal production."
+    elseif health < 30 then
+        assistantMessage.Text = "Server health is critical (" .. tostring(health) .. "%). Repair the server before starting more training."
+    elseif player:GetAttribute("Overheated") == true or heat >= 85 then
+        assistantMessage.Text = "Thermal risk detected (" .. tostring(heat) .. "% heat). Improve cooling or reduce power demand."
+    elseif player:GetAttribute("AITraining") == true and typeof(paused) == "string" and paused ~= "" then
+        assistantMessage.Text = "Training is paused: " .. paused .. ". Resolve the requirement, then check Research."
+    elseif player:GetAttribute("AITraining") == true then
+        assistantMessage.Text = "Your model is training. Keep server health and cooling stable until completion."
+    elseif generation < 10 and attributeNumber("ComputeModules", 0) <= 0 then
+        assistantMessage.Text = "You need a Compute Module for the next training session. Check supply ordering and the Shop."
+    elseif generation >= 10 and researchLevel < Config.MaxUpgradeLevel then
+        assistantMessage.Text = "Generation 10 reached. Continue research to level " .. tostring(Config.MaxUpgradeLevel) .. " for the Ultimate AI Core requirements."
+    elseif player:GetAttribute("DataCenterUnlocked") == true then
+        assistantMessage.Text = "Your Data Center is online. Monitor server health, cooling, compute load and dataset quality."
+    else
+        assistantMessage.Text = "No critical blocker detected. Review your next step and choose upgrades based on their cost and production gain."
+    end
+end
+
+-- Session-local history only; no historical records are fabricated or persisted.
+local trainingHistory: {string} = {}
+local lastHistoryGeneration = attributeNumber("AIGeneration", 1)
+local lastHistoryScore = attributeNumber("LastModelScore", 0)
+local function addTrainingHistory(message: string)
+    table.insert(trainingHistory, 1, os.date("%H:%M") .. " • " .. message)
+    while #trainingHistory > 4 do table.remove(trainingHistory) end
+    trainingHistoryText.Text = table.concat(trainingHistory, "\n")
+    trainingHistoryText.TextColor3 = COLORS.White
+end
+player:GetAttributeChangedSignal("AIGeneration"):Connect(function()
+    local current = attributeNumber("AIGeneration", 1)
+    if current > lastHistoryGeneration then addTrainingHistory("Advanced to Generation " .. tostring(current)) end
+    lastHistoryGeneration = current
+    refreshFacilityAssistant()
+end)
+player:GetAttributeChangedSignal("LastModelScore"):Connect(function()
+    local score = attributeNumber("LastModelScore", 0)
+    if score > 0 and score ~= lastHistoryScore then
+        addTrainingHistory("Benchmark: " .. tostring(score) .. " pts • " .. tostring(player:GetAttribute("LastModelGrade") or "UNRANKED"))
+    end
+    lastHistoryScore = score
+end)
+for _, key in ipairs({"ServerHealth", "Heat", "Overheated", "PowerTripped", "TrainingPausedReason", "AITraining", "ComputeModules", "UpgradeLevel", "DataCenterUnlocked"}) do
+    player:GetAttributeChangedSignal(key):Connect(refreshFacilityAssistant)
+end
+local cashStats = player:FindFirstChild("leaderstats")
+local cashObject = cashStats and cashStats:FindFirstChild("Cash")
+if cashObject and cashObject:IsA("IntValue") then
+    cashObject:GetPropertyChangedSignal("Value"):Connect(refreshFacilityAssistant)
+    cashObject:GetPropertyChangedSignal("Value"):Connect(refreshShopFilters)
+end
+task.defer(refreshFacilityAssistant)
+task.defer(refreshShopFilters)
+
+print("Train Your Own AI UX Version 8.0 loaded.")
