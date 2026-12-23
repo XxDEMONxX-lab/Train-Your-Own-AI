@@ -177,6 +177,9 @@ local function createPlot(index: number)
     local cooler = makePart(model, "LiquidCoolingUnit", Vector3.new(6, 4, 5), origin + Vector3.new(26, 4.5, 18), Color3.fromRGB(35, 90, 115), Enum.Material.Metal)
     addLabel(cooler, "LIQUID COOLING")
     local coolingPrompt = createPrompt(cooler, "Install cooling unit", "Cooling System")
+    local powerGenerator = makePart(model, "PowerGenerator", Vector3.new(7, 7, 6), origin + Vector3.new(26, 6, -8), Color3.fromRGB(80, 65, 35), Enum.Material.Metal)
+    addLabel(powerGenerator, "MODULAR POWER GRID")
+    local powerPrompt = createPrompt(powerGenerator, "Upgrade power ($900)", "Power Generator")
     local training = makePart(model, "TrainingConsole", Vector3.new(7, 5, 5), origin + Vector3.new(0, 5.7, -28), Config.Colors.Purple, Enum.Material.Neon)
     addLabel(training, "AI TRAINING")
     local trainingPrompt = createPrompt(training, "Train next generation", "AI Research Console")
@@ -244,7 +247,7 @@ local function createPlot(index: number)
         UpgradePrompt = upgradePrompt, GeneratorPrompt = generatorPrompt,
         WorkerPrompt = workerPrompt, DataCenter = dataCenter,
         SupplyPrompt = supplyPrompt, CablePrompt = cablePrompt, CableBeam = cableBeam,
-        CoolingPrompt = coolingPrompt, TrainingPrompt = trainingPrompt,
+        CoolingPrompt = coolingPrompt, TrainingPrompt = trainingPrompt, PowerPrompt = powerPrompt, PowerGenerator = powerGenerator,
         RouterUnits = routerUnits, StageBuildings = stageBuildings,
     }
 end
