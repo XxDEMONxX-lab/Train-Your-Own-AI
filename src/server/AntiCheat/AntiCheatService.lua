@@ -11,6 +11,7 @@ local strikes: {[Player]: {points: number, lastDecay: number, movementHits: numb
 local lastPositions: {[Player]: {position: Vector3, time: number, graceUntil: number}} = {}
 local exempt: {[number]: boolean} = {}
 local cashSnapshots: {[Player]: {cash: number, time: number, production: number}} = {}
+local legitimateCashCredits: {[Player]: number} = {}
 
 local function isExempt(player: Player): boolean
     return exempt[player.UserId] == true
@@ -85,6 +86,11 @@ function AntiCheatService.ValidatePrompt(player: Player, prompt: ProximityPrompt
     return true
 end
 
+function AntiCheatService.RegisterCashReward(player: Player, amount: number)
+    if not player.Parent or typeof(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > 2000000000 then return end
+    legitimateCashCredits[player] = (legitimateCashCredits[player] or 0) + amount
+end
+
 function AntiCheatService.AllowRemote(player: Player, key: string, limit: number, windowSeconds: number): boolean
     if isExempt(player) then return true end
     if typeof(key) ~= "string" or #key > 48 then
@@ -139,7 +145,9 @@ local function validatePlayerState(player: Player)
     else
         local elapsed = math.max(now - snapshot.time, 0)
         local gained = cash.Value - snapshot.cash
-        local allowedGain = math.max(snapshot.production, productionValue) * elapsed + 30
+        local credited = legitimateCashCredits[player] or 0
+        local allowedGain = math.max(snapshot.production, productionValue) * elapsed + 30 + credited
+        legitimateCashCredits[player] = nil
         if gained > allowedGain then
             AntiCheatService.Flag(player, string.format(
                 "Impossible cash gain: +%d in %.2fs (allowed %.1f)",
@@ -275,6 +283,7 @@ function AntiCheatService.Init()
         promptViolations[player] = nil
         promptCooldowns[player] = nil
         cashSnapshots[player] = nil
+        legitimateCashCredits[player] = nil
         strikes[player] = nil
         lastPositions[player] = nil
     end)
