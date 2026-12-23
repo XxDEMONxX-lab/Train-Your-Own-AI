@@ -1,5 +1,5 @@
 --!strict
--- Build an AI: Ultimate | UI Version 4.0
+-- Train Your Own AI | UI Version 4.0
 -- Mobile-first management interface. Gameplay remains server-authoritative.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -873,4 +873,4 @@ if not player:GetAttribute("ModelNameConfirmed") then
         if not player:GetAttribute("ModelNameConfirmed") then setupOverlay.Visible = true end
     end)
 end
-print("Build an AI: Ultimate UI Version 5.0 loaded.")
+print("Train Your Own AI UI Version 5.0 loaded.")
