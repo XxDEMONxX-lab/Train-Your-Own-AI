@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local ShopService = {}
 local remote: RemoteEvent
 local purchased: {[Player]: {[string]: boolean}} = {}
@@ -77,7 +78,12 @@ function ShopService.BindPlayer(player: Player, plot)
     player:SetAttribute("ShopPurchasedCount", 0)
     player:SetAttribute("ShopProductionBonus", 0)
     remote.OnServerEvent:Connect(function(who, itemId)
-        if who ~= player or typeof(itemId) ~= "string" then return end
+        if who ~= player then return end
+        if not AntiCheatService.AllowRemote(who, "ShopPurchase", 4, 5) then return end
+        if typeof(itemId) ~= "string" or #itemId > 40 then
+            AntiCheatService.Flag(who, "Malformed shop purchase payload", 2)
+            return
+        end
         local item = getItem(itemId)
         if not item then
             remote:FireClient(player, "Result", "Unknown shop item.")
