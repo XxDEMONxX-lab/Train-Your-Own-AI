@@ -1,30 +1,55 @@
 # Build an AI: Ultimate
 
-A futuristic Roblox AI-factory simulator built with Luau.
+A Roblox AI research, manufacturing and data-center simulator built with Luau.
 
-## Core progression
-1. **Manual laboratory:** Operate the AI fabricator and earn starting production.
-2. **Research upgrades:** Invest cash to improve production through ten research tiers.
-3. **Workforce automation:** Hire workers at the workforce station. Each worker adds automatic production.
-4. **Ultimate AI Data Center:** Reach research tier 10 to unlock the data-center facility and a 3x production multiplier.
+## Main progression
+1. Begin in a small manual AI laboratory.
+2. Earn cash and buy industrial supply crates.
+3. Install compute modules, connect the physical power/data cable and activate liquid cooling.
+4. Train AI from Generation 1 through Generation 10. Each generation adds a 25% production multiplier over the previous generation.
+5. Hire workers to automate the lab and scale production.
+6. Reach Research Level 10 and AI Generation 10 to unlock the ultimate AI data center.
 
-## Current systems
-- Four generated laboratory plots with server-owned player assignment.
-- Server-authoritative cash, production, research upgrades, and worker hiring.
-- Worker hiring station with escalating costs and a configurable workforce cap.
-- Ten research levels and a final data-center unlock.
-- Mobile-friendly dashboard showing cash, output, worker count, and facility tier.
-- Shared configuration and AI rarity catalog.
+## Ten AI generations
+1. Basic Neural Core
+2. Adaptive Neural Network
+3. Deep Learning Matrix
+4. Computer Vision Engine
+5. Conversational Intelligence
+6. Autonomous Agent Core
+7. Multi-Agent Swarm
+8. Quantum-Inspired Processor
+9. Superintelligence Matrix
+10. Ultimate AI Core
+
+These are fictional game tiers and progression labels.
+
+## Realistic infrastructure loop
+- Use the Supply Orders terminal to buy crates containing compute modules, cable spools and cooling units.
+- At the cable port, consume a cable spool to connect the power and data link. A visible cable beam appears.
+- At the cooling station, install a cooling unit to bring liquid cooling online.
+- At the AI Training console, pay the generation research cost and consume a compute module. Training takes 30 seconds.
+- Repeat the supply and training loop until Generation 10.
+- The final data center requires both Research Level 10 and AI Generation 10.
+
+## Implemented systems
+- Four generated player laboratory plots.
+- Server-authoritative cash, passive production, research upgrades and worker hiring.
+- Ten-stage AI training progression and generation-based production bonuses.
+- Supply ordering, inventory attributes, physical cable connection and cooling activation.
+- Final data-center unlock gated behind both maximum research and Gen 10.
+- Mobile HUD showing cash, production, generation, workers, supplies, infrastructure and facility status.
 - Rojo-compatible project mapping.
 
 ## Project layout
-- `src/server`: authoritative gameplay systems.
-- `src/client`: player interface.
-- `src/shared`: shared configuration and AI catalog.
-- `default.project.json`: Rojo mapping.
+- src/server: authoritative gameplay systems.
+- src/server/Services: economy, plots, upgrades, workers, infrastructure and AI training.
+- src/client: mobile dashboard.
+- src/shared: shared configuration and AI catalog.
+- default.project.json: Rojo mapping.
 
-## Import
-This repository uses a Rojo-compatible layout. Sync it with Rojo or create the matching Roblox Script, LocalScript, and ModuleScript instances in a compatible editor.
+## Setup
+Sync this repository with Rojo or create matching Script, LocalScript and ModuleScript instances in a compatible Roblox editor. The src/shared folder maps to ReplicatedStorage.Shared; src/server/Services maps to ServerScriptService.Services.
 
-## Not yet implemented
-Persistent DataStore saves, full AI inventory/collection, trading, rebirth, worker pathfinding/animations, machine animation, and comprehensive multiplayer testing remain future milestones. The current worker system provides server-authoritative hiring and automated production, but workers are not yet animated NPCs.
+## Testing and future work
+The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. DataStore persistence, physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, vendor catalog variety and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
