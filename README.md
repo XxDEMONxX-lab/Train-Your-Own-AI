@@ -112,7 +112,6 @@ These are fictional game tiers and progression labels.
 - Main circuit breaker trips under sustained overload; reset it at the physical breaker panel after its safety delay. A tripped breaker limits power efficiency to 10%.
 - Run AI benchmarks at the physical test bench after Generation 2 and complete assembly. Results award D, C, B, A or S grades; best scores are saved to a global OrderedDataStore Top Models leaderboard.
 - Physical location labels progress from Startup Garage to City Loft, Brick Warehouse, Network Campus and Ultimate Data Center while preserving the existing five-stage progression.
-- At Network Stage 4+, purchase desert land, hire an architect and then a construction crew. The crew builds the desert data center over 90 seconds; land, hires and completion state persist.
 - New profile fields are normalized and saved in the existing player DataStore. Global leaderboard writes require Roblox DataStore access in a published/test-enabled experience.
 - All new interactions are server-authoritative ProximityPrompts and use the existing anti-cheat prompt validation. These systems have not yet been tested in Roblox runtime.
 
