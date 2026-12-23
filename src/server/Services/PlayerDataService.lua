@@ -81,6 +81,9 @@ function DataService.SetOwnedShopItems(player: Player, ids: {string})
     local data = cache[player]
     if data then data.ShopPurchased = table.clone(ids) end
 end
+function DataService.IsPersistenceAvailable(player: Player): boolean
+    return loadSucceeded[player] == true
+end
 function DataService.GetRedeemedCodes(player: Player): {string}
     local data = cache[player]
     return data and table.clone(data.RedeemedCodes) or {}
