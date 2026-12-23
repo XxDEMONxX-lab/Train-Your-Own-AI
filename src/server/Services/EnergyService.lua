@@ -7,6 +7,7 @@ local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local EnergyService = {}
 local bound: {[Player]: boolean} = {}
+local playerPlots: {[Player]: any} = {}
 
 local function refresh(player: Player)
     local level = player:GetAttribute("PowerLevel") or 0
@@ -38,11 +39,28 @@ local function refresh(player: Player)
     player:SetAttribute("PowerEfficiency", efficiency)
     player:SetAttribute("Heat", heat)
     player:SetAttribute("Overheated", overheated)
+    local plot = playerPlots[player]
+    if plot and plot.PowerGenerator then
+        plot.PowerGenerator.Color = overheated and Color3.fromRGB(210, 45, 55) or (demand > capacity and Color3.fromRGB(220, 145, 45) or Color3.fromRGB(55, 145, 105))
+        local indicator = plot.PowerGenerator:FindFirstChild("GridIndicator")
+        if not indicator then
+            indicator = Instance.new("PointLight")
+            indicator.Name = "GridIndicator"
+            indicator.Range = 13
+            indicator.Brightness = 1.2
+            indicator.Parent = plot.PowerGenerator
+        end
+        indicator.Color = overheated and Color3.fromRGB(255, 45, 55) or (demand > capacity and Color3.fromRGB(255, 175, 55) or Color3.fromRGB(70, 255, 165))
+    end
+    if plot and plot.CoolingPrompt and plot.CoolingPrompt.Parent then
+        plot.CoolingPrompt.Parent.Color = player:GetAttribute("CoolingOnline") == true and Color3.fromRGB(35, 155, 190) or Color3.fromRGB(85, 90, 105)
+    end
 end
 
 function EnergyService.BindPlayer(player: Player, plot)
     if bound[player] then return end
     bound[player] = true
+    playerPlots[player] = plot
     if player:GetAttribute("PowerLevel") == nil then player:SetAttribute("PowerLevel", 0) end
     local prompt: ProximityPrompt = plot.PowerPrompt
     local function updatePrompt()
@@ -77,6 +95,6 @@ function EnergyService.Start()
             end
         end
     end)
-    Players.PlayerRemoving:Connect(function(player) bound[player] = nil end)
+    Players.PlayerRemoving:Connect(function(player) bound[player] = nil; playerPlots[player] = nil end)
 end
 return EnergyService
