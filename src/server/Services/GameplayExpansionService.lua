@@ -135,12 +135,24 @@ local function makeDesertSite(plot, player: Player)
         if not cash(player,Config.DesertArchitectCost) then return end
         player:SetAttribute("ArchitectHired",true); architectPrompt.ActionText="ARCHITECT HIRED"
     end)
-    crewPrompt.Triggered:Connect(function(who)
-        if who~=player or not AntiCheatService.ValidatePrompt(player,crewPrompt,"HireConstructionCrew",2) then return end
-        if player:GetAttribute("ArchitectHired")~=true or player:GetAttribute("ConstructionCrewHired")==true then return end
-        if not cash(player,Config.ConstructionCrewCost) then return end
-        player:SetAttribute("ConstructionCrewHired",true); crewPrompt.ActionText="CREW HIRED"
-        player:SetAttribute("ConstructionInProgress",true); player:SetAttribute("ConstructionProgress",0)
+    local function buildDataCenter()
+        if folder:FindFirstChild("DesertDataCenter") then return end
+        local building=Instance.new("Model"); building.Name="DesertDataCenter"; building.Parent=folder
+        part(building,"Foundation",Vector3.new(42,1,28),origin+Vector3.new(0,1.5,0),Color3.fromRGB(30,40,55),Enum.Material.Metal)
+        part(building,"MainHall",Vector3.new(38,18,24),origin+Vector3.new(0,11,0),Color3.fromRGB(25,55,85),Enum.Material.Metal)
+        for rack=1,8 do
+            local x=-16+((rack-1)%4)*10
+            local z=-7+math.floor((rack-1)/4)*12
+            local server=part(building,"ServerRack_"..rack,Vector3.new(3,12,4),origin+Vector3.new(x,8,z),Color3.fromRGB(12,24,40),Enum.Material.Metal)
+            for led=1,5 do part(building,"RackLED",Vector3.new(2.4,0.18,0.15),server.Position+Vector3.new(0,-5+led*1.8,-2.08),Config.Colors.Cyan,Enum.Material.Neon) end
+        end
+        local roof=part(building,"Roof",Vector3.new(40,1,26),origin+Vector3.new(0,20.5,0),Color3.fromRGB(18,28,45),Enum.Material.Metal)
+        label(roof,"DESERT AI DATA CENTER • CONSTRUCTION COMPLETE")
+    end
+    local function startConstruction()
+        if player:GetAttribute("ConstructionInProgress")==true or player:GetAttribute("DesertDataCenterBuilt")==true then return end
+        player:SetAttribute("ConstructionInProgress",true)
+        player:SetAttribute("ConstructionProgress",0)
         task.spawn(function()
             for step=1,6 do
                 task.wait(Config.DesertConstructionSeconds/6)
@@ -149,22 +161,25 @@ local function makeDesertSite(plot, player: Player)
             end
             player:SetAttribute("ConstructionInProgress",false)
             player:SetAttribute("DesertDataCenterBuilt",true)
-            local building=Instance.new("Model"); building.Name="DesertDataCenter"; building.Parent=folder
-            part(building,"Foundation",Vector3.new(42,1,28),origin+Vector3.new(0,1.5,0),Color3.fromRGB(30,40,55),Enum.Material.Metal)
-            part(building,"MainHall",Vector3.new(38,18,24),origin+Vector3.new(0,11,0),Color3.fromRGB(25,55,85),Enum.Material.Metal)
-            for rack=1,8 do
-                local x=-16+((rack-1)%4)*10
-                local z=-7+math.floor((rack-1)/4)*12
-                local server=part(building,"ServerRack_"..rack,Vector3.new(3,12,4),origin+Vector3.new(x,8,z),Color3.fromRGB(12,24,40),Enum.Material.Metal)
-                for led=1,5 do part(building,"RackLED",Vector3.new(2.4,0.18,0.15),server.Position+Vector3.new(0,-5+led*1.8,-2.08),Config.Colors.Cyan,Enum.Material.Neon) end
-            end
-            local roof=part(building,"Roof",Vector3.new(40,1,26),origin+Vector3.new(0,20.5,0),Color3.fromRGB(18,28,45),Enum.Material.Metal)
-            label(roof,"DESERT AI DATA CENTER • CONSTRUCTION COMPLETE")
+            buildDataCenter()
         end)
+    end
+    crewPrompt.Triggered:Connect(function(who)
+        if who~=player or not AntiCheatService.ValidatePrompt(player,crewPrompt,"HireConstructionCrew",2) then return end
+        if player:GetAttribute("ArchitectHired")~=true then return end
+        if player:GetAttribute("ConstructionCrewHired")~=true then
+            if not cash(player,Config.ConstructionCrewCost) then return end
+            player:SetAttribute("ConstructionCrewHired",true)
+            crewPrompt.ActionText="CREW HIRED"
+        end
+        startConstruction()
     end)
     visuals()
     if player:GetAttribute("ArchitectHired")==true then architectPrompt.ActionText="ARCHITECT HIRED" end
-    if player:GetAttribute("ConstructionCrewHired")==true then crewPrompt.ActionText="CREW HIRED" end
+    if player:GetAttribute("ConstructionCrewHired")==true then
+        crewPrompt.ActionText="CREW HIRED"
+        if player:GetAttribute("DesertDataCenterBuilt")==true then buildDataCenter() else startConstruction() end
+    end
 end
 
 function Expansion.BindPlayer(player: Player, plot)
