@@ -21,6 +21,15 @@ local Config = {
     DataCenterUnlockLevel = 10,
     DataCenterProductionMultiplier = 3,
 
+    MaxAIGeneration = 10,
+    GenerationProductionBonus = 0.25,
+    SupplyCrateCost = 1200,
+    CrateComputeModules = 3,
+    CrateCableSpools = 2,
+    CrateCoolingUnits = 2,
+    TrainingBaseCost = 600,
+    TrainingCostMultiplier = 1.7,
+    TrainingDuration = 30,
     ProductionTickSeconds = 1,
 
     Colors = {
