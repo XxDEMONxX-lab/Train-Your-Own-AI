@@ -31,6 +31,155 @@ local suppliesLabel = label(panel,"Supplies","COMPUTE 0 | CABLE 0 | COOL 0",122,
 local linkLabel = label(panel,"Link","INFRASTRUCTURE / OFFLINE",142,17,10,Config.Colors.Muted)
 local trainingLabel = label(panel,"Training","TRAINING / STANDBY",162,17,10,Config.Colors.Purple)
 local facilityLabel = label(panel,"Facility","FACILITY / LABORATORY",182,17,10,Config.Colors.Gold)
+-- Shop access button and scrollable mobile-friendly catalogue.
+local shopButton = Instance.new("TextButton")
+shopButton.Name = "ShopButton"
+shopButton.Size = UDim2.fromOffset(112, 44)
+shopButton.Position = UDim2.new(1, -124, 0, 14)
+shopButton.BackgroundColor3 = Config.Colors.Purple
+shopButton.Text = "SHOP  +"
+shopButton.TextColor3 = Config.Colors.White
+shopButton.TextSize = 16
+shopButton.Font = Enum.Font.GothamBold
+shopButton.Parent = gui
+corner(shopButton, 12)
+
+local shopFrame = Instance.new("Frame")
+shopFrame.Name = "ShopPanel"
+shopFrame.Size = UDim2.new(0.86, 0, 0.68, 0)
+shopFrame.Position = UDim2.new(0.07, 0, 0.16, 0)
+shopFrame.BackgroundColor3 = Config.Colors.Panel
+shopFrame.BorderSizePixel = 0
+shopFrame.Visible = false
+shopFrame.Parent = gui
+corner(shopFrame, 16)
+local shopStroke = Instance.new("UIStroke")
+shopStroke.Color = Config.Colors.Cyan
+shopStroke.Transparency = 0.2
+shopStroke.Parent = shopFrame
+
+local shopTitle = Instance.new("TextLabel")
+shopTitle.Size = UDim2.new(1, -58, 0, 42)
+shopTitle.Position = UDim2.fromOffset(14, 8)
+shopTitle.BackgroundTransparency = 1
+shopTitle.Text = "FACILITY & EQUIPMENT SHOP"
+shopTitle.TextColor3 = Config.Colors.Cyan
+shopTitle.Font = Enum.Font.GothamBold
+shopTitle.TextSize = 17
+shopTitle.TextXAlignment = Enum.TextXAlignment.Left
+shopTitle.Parent = shopFrame
+
+local closeShop = Instance.new("TextButton")
+closeShop.Size = UDim2.fromOffset(38, 36)
+closeShop.Position = UDim2.new(1, -46, 0, 8)
+closeShop.BackgroundColor3 = Color3.fromRGB(100, 45, 60)
+closeShop.Text = "X"
+closeShop.TextColor3 = Config.Colors.White
+closeShop.Font = Enum.Font.GothamBold
+closeShop.TextSize = 16
+closeShop.Parent = shopFrame
+corner(closeShop, 9)
+
+local shopList = Instance.new("ScrollingFrame")
+shopList.Name = "Items"
+shopList.Position = UDim2.fromOffset(12, 56)
+shopList.Size = UDim2.new(1, -24, 1, -104)
+shopList.BackgroundTransparency = 1
+shopList.BorderSizePixel = 0
+shopList.ScrollBarThickness = 5
+shopList.CanvasSize = UDim2.fromOffset(0, 0)
+shopList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+shopList.Parent = shopFrame
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 9)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = shopList
+
+local shopStatus = Instance.new("TextLabel")
+shopStatus.Position = UDim2.new(0, 12, 1, -40)
+shopStatus.Size = UDim2.new(1, -24, 0, 30)
+shopStatus.BackgroundTransparency = 1
+shopStatus.Text = "Choose a structure to view its requirements."
+shopStatus.TextColor3 = Config.Colors.Muted
+shopStatus.TextSize = 11
+shopStatus.Font = Enum.Font.Gotham
+shopStatus.TextWrapped = true
+shopStatus.Parent = shopFrame
+
+local shopRemote = ReplicatedStorage:WaitForChild("AIUltimateRemotes"):WaitForChild("ShopPurchase") :: RemoteEvent
+for index, item in ipairs(Config.ShopItems) do
+    local card = Instance.new("Frame")
+    card.Name = item.Id
+    card.Size = UDim2.new(1, -4, 0, 112)
+    card.BackgroundColor3 = Color3.fromRGB(22, 42, 66)
+    card.BorderSizePixel = 0
+    card.LayoutOrder = index
+    card.Parent = shopList
+    corner(card, 11)
+
+    local title = Instance.new("TextLabel")
+    title.Position = UDim2.fromOffset(10, 7)
+    title.Size = UDim2.new(1, -112, 0, 25)
+    title.BackgroundTransparency = 1
+    title.Text = item.Name
+    title.TextColor3 = Config.Colors.White
+    title.TextSize = 14
+    title.Font = Enum.Font.GothamBold
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = card
+
+    local description = Instance.new("TextLabel")
+    description.Position = UDim2.fromOffset(10, 34)
+    description.Size = UDim2.new(1, -112, 0, 42)
+    description.BackgroundTransparency = 1
+    description.Text = item.Description .. "\nRequires Gen " .. item.MinGeneration .. " + Stage " .. item.MinStage
+    description.TextColor3 = Config.Colors.Muted
+    description.TextSize = 10
+    description.TextWrapped = true
+    description.Font = Enum.Font.Gotham
+    description.TextXAlignment = Enum.TextXAlignment.Left
+    description.TextYAlignment = Enum.TextYAlignment.Top
+    description.Parent = card
+
+    local price = Instance.new("TextLabel")
+    price.Position = UDim2.fromOffset(10, 80)
+    price.Size = UDim2.new(1, -112, 0, 22)
+    price.BackgroundTransparency = 1
+    price.Text = "$" .. tostring(item.Price) .. "  |  +" .. tostring(item.ProductionBonus) .. "/sec"
+    price.TextColor3 = Config.Colors.Gold
+    price.TextSize = 11
+    price.Font = Enum.Font.GothamBold
+    price.TextXAlignment = Enum.TextXAlignment.Left
+    price.Parent = card
+
+    local buy = Instance.new("TextButton")
+    buy.Size = UDim2.fromOffset(88, 42)
+    buy.Position = UDim2.new(1, -98, 0.5, -21)
+    buy.BackgroundColor3 = Config.Colors.Blue
+    buy.Text = "BUY"
+    buy.TextColor3 = Config.Colors.White
+    buy.TextSize = 13
+    buy.Font = Enum.Font.GothamBold
+    buy.Parent = card
+    corner(buy, 9)
+    buy.Activated:Connect(function()
+        shopStatus.Text = "Checking requirements..."
+        shopRemote:FireServer(item.Id)
+    end)
+end
+
+shopButton.Activated:Connect(function()
+    shopFrame.Visible = not shopFrame.Visible
+end)
+closeShop.Activated:Connect(function()
+    shopFrame.Visible = false
+end)
+shopRemote.OnClientEvent:Connect(function(kind, message)
+    if kind == "Result" and typeof(message) == "string" then
+        shopStatus.Text = message
+    end
+end)
+
 local function updateCash()
     local stats = player:FindFirstChild("leaderstats")
     local cash = stats and stats:FindFirstChild("Cash")
