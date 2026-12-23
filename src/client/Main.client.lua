@@ -259,6 +259,13 @@ workersHintTitle.Size = UDim2.new(1, -22, 0, 18)
 local workersHintText = text(workersHint, "Hire workers at the physical hiring station on your plot. Roles currently include Engineer, Researcher, Technician, Security and Manager.", 11, COLORS.White, false)
 workersHintText.Position = UDim2.fromOffset(11, 31)
 workersHintText.Size = UDim2.new(1, -22, 0, 62)
+local workerRolesCard = makeCard(workersPage, 82)
+local workerRolesTitle = text(workerRolesCard, "AUTO-ASSIGNED ROLE DISTRIBUTION", 10, COLORS.Cyan, true)
+workerRolesTitle.Position = UDim2.fromOffset(11, 8)
+workerRolesTitle.Size = UDim2.new(1, -22, 0, 16)
+local workerRolesValue = text(workerRolesCard, "No workers hired yet.", 10, COLORS.White, false)
+workerRolesValue.Position = UDim2.fromOffset(11, 29)
+workerRolesValue.Size = UDim2.new(1, -22, 0, 43)
 
 -- Version 4.0: inventory, statistics, achievements and settings.
 local inventoryCompute = statCard(inventoryPage, "COMPUTE MODULES", "0", COLORS.Cyan)
@@ -668,6 +675,19 @@ local function updateStats()
     researchTraining.Text = training and "TRAINING..." or "STANDBY"
     researchModules.Text = tostring(compute)
     workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
+    local roleCounts = {}
+    for _, role in ipairs(Config.WorkerRoles) do roleCounts[role] = 0 end
+    for workerIndex = 1, workers do
+        local role = Config.WorkerRoles[((workerIndex - 1) % #Config.WorkerRoles) + 1]
+        roleCounts[role] = (roleCounts[role] or 0) + 1
+    end
+    local roleParts = {}
+    for _, role in ipairs(Config.WorkerRoles) do
+        if (roleCounts[role] or 0) > 0 then
+            table.insert(roleParts, role .. " " .. tostring(roleCounts[role]))
+        end
+    end
+    workerRolesValue.Text = #roleParts > 0 and table.concat(roleParts, "  •  ") or "No workers hired yet."
     inventoryCompute.Text = tostring(compute)
     inventoryCables.Text = tostring(cables)
     inventoryCooling.Text = tostring(cooling)
