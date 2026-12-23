@@ -33,6 +33,9 @@ local Config = {
 
     DataCenterUnlockLevel = 10,
     DataCenterProductionMultiplier = 3,
+    DataCenterServerRacks = 30,
+    DataCenterGPUClusters = 8,
+    DataCenterStorageCapacityTB = 5000,
 
     -- Network progression: one 10-port main router through Stage 3.
     -- Stages 4 and 5 expand into multi-router racks.
