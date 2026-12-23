@@ -15,8 +15,9 @@ local function refreshProduction(player: Player)
     local level = player:GetAttribute("UpgradeLevel") or 0
     local workers = player:GetAttribute("WorkerCount") or 0
     local dataCenter = player:GetAttribute("DataCenterUnlocked") == true
-    local base = Config.StartingProduction + level * Config.UpgradeBonus
-    local total = base + workers * Config.WorkerProductionBonus
+    local generation = player:GetAttribute("AIGeneration") or 1
+    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+    local total = base * (1 + (generation - 1) * Config.GenerationProductionBonus)
     if dataCenter then total *= Config.DataCenterProductionMultiplier end
     player:SetAttribute("Production", math.floor(total))
 end
@@ -89,11 +90,10 @@ function WorkerService.BindPlayer(player: Player, plot)
         createWorkerVisual(plot, count)
 
         local level = player:GetAttribute("UpgradeLevel") or 0
-        local base = Config.StartingProduction + level * Config.UpgradeBonus
-        local total = base + count * Config.WorkerProductionBonus
-        if player:GetAttribute("DataCenterUnlocked") == true then
-            total *= Config.DataCenterProductionMultiplier
-        end
+        local generation = player:GetAttribute("AIGeneration") or 1
+        local base = Config.StartingProduction + level * Config.UpgradeBonus + count * Config.WorkerProductionBonus
+        local total = base * (1 + (generation - 1) * Config.GenerationProductionBonus)
+        if player:GetAttribute("DataCenterUnlocked") == true then total *= Config.DataCenterProductionMultiplier end
         player:SetAttribute("Production", math.floor(total))
         refreshPrompt()
     end)
