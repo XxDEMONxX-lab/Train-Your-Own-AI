@@ -15,7 +15,7 @@ local DEFAULT = {
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
     ShopPurchased = {}, RedeemedCodes = {},
     HardwareParts = 0, PatchCables = 0,
-    Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false,
+    Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false, Hardware_FAN = false,
     Cable_CPU_POWER = false, Cable_GPU_POWER = false, Cable_DATA_LINK = false, Cable_COOLING_LINK = false,
     BestModelScore = 0, LastModelScore = 0, LastModelGrade = "", DesertLandOwned = false, ArchitectHired = false,
     ConstructionCrewHired = false, DesertDataCenterBuilt = false,
@@ -39,7 +39,7 @@ local function normalize(raw: any)
     result.BestModelScore = boundedInteger(raw.BestModelScore, 0, 0, 1000)
     result.LastModelScore = boundedInteger(raw.LastModelScore, 0, 0, 1000)
     result.LastModelGrade = (raw.LastModelGrade == "D" or raw.LastModelGrade == "C" or raw.LastModelGrade == "B" or raw.LastModelGrade == "A" or raw.LastModelGrade == "S") and raw.LastModelGrade or ""
-    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK","DesertLandOwned","ArchitectHired","ConstructionCrewHired","DesertDataCenterBuilt"}) do
+    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Hardware_FAN","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK","DesertLandOwned","ArchitectHired","ConstructionCrewHired","DesertDataCenterBuilt"}) do
         result[key] = raw[key] == true
     end
     if not result.DesertLandOwned then result.ArchitectHired=false; result.ConstructionCrewHired=false; result.DesertDataCenterBuilt=false end
@@ -133,6 +133,7 @@ function DataService.SavePlayer(player: Player): boolean
         Hardware_RAM = player:GetAttribute("Hardware_RAM") == true,
         Hardware_GPU = player:GetAttribute("Hardware_GPU") == true,
         Hardware_PSU = player:GetAttribute("Hardware_PSU") == true,
+        Hardware_FAN = player:GetAttribute("Hardware_FAN") == true,
         Cable_CPU_POWER = player:GetAttribute("Cable_CPU_POWER") == true,
         Cable_GPU_POWER = player:GetAttribute("Cable_GPU_POWER") == true,
         Cable_DATA_LINK = player:GetAttribute("Cable_DATA_LINK") == true,
