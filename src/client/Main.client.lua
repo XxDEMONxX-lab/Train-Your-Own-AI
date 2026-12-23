@@ -739,7 +739,7 @@ local function updateStats()
     local computeLoad = attributeNumber("DataCenterComputeLoad", 0)
     local throughput = attributeNumber("DataCenterThroughputTFLOPS", 0)
     local trainingProgress = attributeNumber("AITrainingProgress", 0)
-    dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED • GEN 10 + RESEARCH 10"
+    dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED"
     dcRacks.Text = tostring(serverRacks) .. " / " .. tostring(Config.DataCenterServerRacks)
     dcGpu.Text = tostring(gpuClusters) .. " / " .. tostring(Config.DataCenterGPUClusters)
     dcStorage.Text = tostring(storageUsed) .. " / " .. tostring(Config.DataCenterStorageCapacityTB) .. " TB"
