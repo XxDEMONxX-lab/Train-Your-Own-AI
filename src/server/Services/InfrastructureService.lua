@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local InfrastructureService = {}
 local function refreshProduction(player: Player)
     local level = player:GetAttribute("UpgradeLevel") or 0
@@ -23,7 +24,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
     local shop = plot.SupplyPrompt
     shop.ActionText = "Order supply crate ($" .. Config.SupplyCrateCost .. ")"
     shop.Triggered:Connect(function(who)
-        if who ~= player then return end
+        if who ~= player or not AntiCheatService.ValidatePrompt(player, shop, "SupplyCrate", 0.5) then return end
         local cash = EconomyService.GetCash(player)
         if not cash or cash.Value < Config.SupplyCrateCost then return end
         cash.Value -= Config.SupplyCrateCost
@@ -33,7 +34,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
     end)
     local cable = plot.CablePrompt
     cable.Triggered:Connect(function(who)
-        if who ~= player or player:GetAttribute("CablesConnected") == true then return end
+        if who ~= player or not AntiCheatService.ValidatePrompt(player, cable, "ConnectCable", 0.5) or player:GetAttribute("CablesConnected") == true then return end
         local count = player:GetAttribute("CableSpools") or 0
         if count < 1 then return end
         player:SetAttribute("CableSpools", count - 1)
@@ -44,7 +45,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
     end)
     local cooling = plot.CoolingPrompt
     cooling.Triggered:Connect(function(who)
-        if who ~= player then return end
+        if who ~= player or not AntiCheatService.ValidatePrompt(player, cooling, "InstallCooling", 0.5) then return end
         local count = player:GetAttribute("CoolingUnits") or 0
         if count < 1 then return end
         player:SetAttribute("CoolingUnits", count - 1)
