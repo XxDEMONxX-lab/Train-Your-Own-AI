@@ -32,6 +32,8 @@ function InfrastructureService.BindPlayer(player: Player, plot)
         player:SetAttribute("ComputeModules", (player:GetAttribute("ComputeModules") or 0) + Config.CrateComputeModules)
         player:SetAttribute("CableSpools", (player:GetAttribute("CableSpools") or 0) + Config.CrateCableSpools)
         player:SetAttribute("CoolingUnits", (player:GetAttribute("CoolingUnits") or 0) + Config.CrateCoolingUnits)
+        player:SetAttribute("HardwareParts", (player:GetAttribute("HardwareParts") or 0) + Config.CrateHardwareParts)
+        player:SetAttribute("PatchCables", (player:GetAttribute("PatchCables") or 0) + Config.CratePatchCables)
     end)
     local cable = plot.CablePrompt
     cable.Triggered:Connect(function(who)
