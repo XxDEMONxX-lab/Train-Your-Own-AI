@@ -1034,4 +1034,149 @@ modelSetupRemote.OnClientEvent:Connect(function(kind)
         task.delay(0.6, showTutorial)
     end
 end)
-print("Train Your Own AI UI Version 6.0 loaded.")
+-- UX Version 7.0: contextual guidance, quick actions and navigation usability.
+local nextStepCard = makeCard(homePage, 112)
+nextStepCard.Name = "ContextualNextStep"
+nextStepCard.LayoutOrder = 0
+local nextStepTitle = text(nextStepCard, "RECOMMENDED NEXT STEP", 10, COLORS.Cyan, true)
+nextStepTitle.Position = UDim2.fromOffset(11, 8)
+nextStepTitle.Size = UDim2.new(1, -22, 0, 16)
+local nextStepBody = text(nextStepCard, "Checking your facility...", 11, COLORS.White, false)
+nextStepBody.Position = UDim2.fromOffset(11, 29)
+nextStepBody.Size = UDim2.new(1, -22, 0, 42)
+local nextStepAction = button(nextStepCard, "OPEN RECOMMENDED PAGE", COLORS.Blue, 30)
+nextStepAction.Position = UDim2.new(0, 11, 1, -38)
+nextStepAction.Size = UDim2.new(1, -22, 0, 30)
+
+local quickActions = makeCard(homePage, 82)
+quickActions.Name = "QuickActions"
+quickActions.LayoutOrder = 1
+local quickActionsTitle = text(quickActions, "QUICK ACTIONS", 10, COLORS.Cyan, true)
+quickActionsTitle.Position = UDim2.fromOffset(11, 7)
+quickActionsTitle.Size = UDim2.new(1, -22, 0, 16)
+local quickBuild = button(quickActions, "BUILD", COLORS.Surface3, 34)
+quickBuild.Position = UDim2.new(0, 11, 0, 35)
+quickBuild.Size = UDim2.new(0.31, -5, 0, 34)
+local quickResearch = button(quickActions, "RESEARCH", COLORS.Blue, 34)
+quickResearch.Position = UDim2.new(0.345, 0, 0, 35)
+quickResearch.Size = UDim2.new(0.31, -5, 0, 34)
+local quickShop = button(quickActions, "SHOP", COLORS.Surface3, 34)
+quickShop.Position = UDim2.new(0.69, 0, 0, 35)
+quickShop.Size = UDim2.new(0.31, -11, 0, 34)
+quickBuild.Activated:Connect(function()
+    selectPage(navItems[2])
+end)
+quickResearch.Activated:Connect(function()
+    selectPage(navItems[3])
+end)
+quickShop.Activated:Connect(function()
+    selectPage(navItems[9])
+end)
+
+local recommendedPage = buildPage
+local function refreshNextStep()
+    local generation = attributeNumber("AIGeneration", 1)
+    local workers = attributeNumber("WorkerCount", 0)
+    local installed = 0
+    for _, key in ipairs({"Hardware_CPU", "Hardware_RAM", "Hardware_GPU", "Hardware_PSU", "Hardware_FAN"}) do
+        if player:GetAttribute(key) == true then installed += 1 end
+    end
+    local links = attributeNumber("CableLinks", 0)
+    local training = player:GetAttribute("AITraining") == true
+    local pausedReason = player:GetAttribute("TrainingPausedReason")
+    local unlocked = player:GetAttribute("DataCenterUnlocked") == true
+    local cash = 0
+    local stats = player:FindFirstChild("leaderstats")
+    local cashValue = stats and stats:FindFirstChild("Cash")
+    if cashValue and cashValue:IsA("IntValue") then cash = cashValue.Value end
+
+    if unlocked then
+        nextStepBody.Text = "Your Ultimate Data Center is unlocked. Monitor server health, rack capacity and model training."
+        recommendedPage = dataCenterPage
+        nextStepAction.Text = "OPEN DATA CENTER"
+    elseif training and typeof(pausedReason) == "string" and pausedReason ~= "" then
+        nextStepBody.Text = "Training is paused: " .. pausedReason .. ". Check power, cooling, dataset and server health."
+        recommendedPage = buildPage
+        nextStepAction.Text = "CHECK INFRASTRUCTURE"
+    elseif training then
+        nextStepBody.Text = "Your AI is training. Monitor progress in Research and keep your facility stable."
+        recommendedPage = researchPage
+        nextStepAction.Text = "VIEW TRAINING"
+    elseif installed < 5 then
+        nextStepBody.Text = "Install all five computer components before attempting advanced AI training. Installed: " .. tostring(installed) .. "/5."
+        recommendedPage = buildPage
+        nextStepAction.Text = "OPEN BUILD"
+    elseif links < 4 or player:GetAttribute("CablesConnected") ~= true or player:GetAttribute("CoolingOnline") ~= true then
+        nextStepBody.Text = "Finish your four patch links, main cable connection and cooling setup before training."
+        recommendedPage = buildPage
+        nextStepAction.Text = "FIX CONNECTIONS"
+    elseif attributeNumber("ComputeModules", 0) <= 0 then
+        nextStepBody.Text = "You need compute modules to train your AI. Check your supplies and facility shop."
+        recommendedPage = shopPage
+        nextStepAction.Text = "OPEN SHOP"
+    elseif workers == 0 and generation >= 2 then
+        nextStepBody.Text = "Hire workers to improve research, engineering and facility maintenance."
+        recommendedPage = workersPage
+        nextStepAction.Text = "OPEN WORKERS"
+    elseif generation < 10 then
+        nextStepBody.Text = "Your infrastructure is ready for the next step. Visit the physical AI Training console to advance your model."
+        recommendedPage = researchPage
+        nextStepAction.Text = "OPEN RESEARCH"
+    else
+        nextStepBody.Text = "Review your research level and facility requirements to complete the Ultimate AI Data Center unlock."
+        recommendedPage = dataCenterPage
+        nextStepAction.Text = "VIEW DATA CENTER"
+    end
+end
+nextStepAction.Activated:Connect(function()
+    if recommendedPage == dataCenterPage then
+        selectPage(navItems[10])
+    elseif recommendedPage == researchPage then
+        selectPage(navItems[3])
+    elseif recommendedPage == workersPage then
+        selectPage(navItems[4])
+    elseif recommendedPage == shopPage then
+        selectPage(navItems[9])
+    else
+        selectPage(navItems[2])
+    end
+end)
+
+-- Keep the active tab visible in the horizontally scrolling mobile navigation.
+local function revealActiveNavigation(itemIndex: number)
+    local target = navButtons[itemIndex]
+    if not target then return end
+    local left = target.AbsolutePosition.X - nav.AbsolutePosition.X
+    local right = left + target.AbsoluteSize.X
+    local visibleWidth = nav.AbsoluteSize.X
+    local current = nav.CanvasPosition.X
+    if left < 0 then
+        nav.CanvasPosition = Vector2.new(math.max(0, current + left - 8), 0)
+    elseif right > visibleWidth then
+        nav.CanvasPosition = Vector2.new(current + (right - visibleWidth) + 8, 0)
+    end
+end
+
+-- Re-evaluate guidance when server-owned state changes; no client-side progression is granted.
+for _, key in ipairs({
+    "AIGeneration", "WorkerCount", "Hardware_CPU", "Hardware_RAM", "Hardware_GPU",
+    "Hardware_PSU", "Hardware_FAN", "CableLinks", "CablesConnected", "CoolingOnline",
+    "AITraining", "TrainingPausedReason", "DataCenterUnlocked", "ComputeModules",
+}) do
+    player:GetAttributeChangedSignal(key):Connect(refreshNextStep)
+end
+local leaderstatsForGuidance = player:FindFirstChild("leaderstats")
+local cashForGuidance = leaderstatsForGuidance and leaderstatsForGuidance:FindFirstChild("Cash")
+if cashForGuidance and cashForGuidance:IsA("IntValue") then
+    cashForGuidance:GetPropertyChangedSignal("Value"):Connect(refreshNextStep)
+end
+task.defer(refreshNextStep)
+
+-- UX Version 7.0 also resets a page to its top when the player reopens it.
+local originalSelectPage = selectPage
+selectPage = function(item: any)
+    originalSelectPage(item)
+    item.Page.CanvasPosition = Vector2.new(0, 0)
+end
+
+print("Train Your Own AI UI Version 7.0 loaded.")
