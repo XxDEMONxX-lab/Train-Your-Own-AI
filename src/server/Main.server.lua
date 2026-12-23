@@ -39,6 +39,7 @@ end
 
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
+    ShopService.Release(player)
     PlotService.Release(player)
 end)
 for _, player in ipairs(Players:GetPlayers()) do
