@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 local UpgradeService = {}
@@ -27,7 +28,7 @@ function UpgradeService.BindPlayer(player: Player, plot)
     refreshPrompt()
 
     prompt.Triggered:Connect(function(triggeringPlayer)
-        if triggeringPlayer ~= player then return end
+        if triggeringPlayer ~= player or not AntiCheatService.ValidatePrompt(player, prompt, "ResearchUpgrade", 0.4) then return end
         local level = player:GetAttribute("UpgradeLevel")
         if typeof(level) ~= "number" then level = 0 end
         if level >= Config.MaxUpgradeLevel then return end
@@ -54,7 +55,7 @@ function UpgradeService.BindPlayer(player: Player, plot)
     end)
 
     plot.GeneratorPrompt.Triggered:Connect(function(triggeringPlayer)
-        if triggeringPlayer ~= player then return end
+        if triggeringPlayer ~= player or not AntiCheatService.ValidatePrompt(player, plot.GeneratorPrompt, "ManualGenerator", 0.2) then return end
         player:SetAttribute("ManualOperations", (player:GetAttribute("ManualOperations") or 0) + 1)
     end)
 end
