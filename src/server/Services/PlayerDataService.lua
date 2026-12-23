@@ -14,6 +14,11 @@ local DEFAULT = {
     ComputeModules = 0, CableSpools = 0, CoolingUnits = 0,
     CablesConnected = false, CoolingOnline = false, DataCenterUnlocked = false,
     ShopPurchased = {}, RedeemedCodes = {},
+    HardwareParts = 0, PatchCables = 0,
+    Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false,
+    Cable_CPU_POWER = false, Cable_GPU_POWER = false, Cable_DATA_LINK = false, Cable_COOLING_LINK = false,
+    BestModelScore = 0, DesertLandOwned = false, ArchitectHired = false,
+    ConstructionCrewHired = false, DesertDataCenterBuilt = false,
 }
 local function boundedInteger(value: any, fallback: number, minimum: number, maximum: number): number
     if typeof(value) ~= "number" or value ~= value or value % 1 ~= 0 then return fallback end
@@ -29,6 +34,12 @@ local function normalize(raw: any)
     result.WorkerCount = boundedInteger(raw.WorkerCount, 0, 0, 12)
     result.AIGeneration = boundedInteger(raw.AIGeneration, 1, 1, 10)
     result.PowerLevel = boundedInteger(raw.PowerLevel, 0, 0, 5)
+    result.HardwareParts = boundedInteger(raw.HardwareParts, 0, 0, 100000)
+    result.PatchCables = boundedInteger(raw.PatchCables, 0, 0, 100000)
+    result.BestModelScore = boundedInteger(raw.BestModelScore, 0, 0, 1000)
+    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK","DesertLandOwned","ArchitectHired","ConstructionCrewHired","DesertDataCenterBuilt"}) do
+        result[key] = raw[key] == true
+    end
     result.ComputeModules = boundedInteger(raw.ComputeModules, 0, 0, 100000)
     result.CableSpools = boundedInteger(raw.CableSpools, 0, 0, 100000)
     result.CoolingUnits = boundedInteger(raw.CoolingUnits, 0, 0, 100000)
@@ -108,6 +119,21 @@ function DataService.SavePlayer(player: Player): boolean
         WorkerCount = player:GetAttribute("WorkerCount") or data.WorkerCount,
         AIGeneration = player:GetAttribute("AIGeneration") or data.AIGeneration,
         PowerLevel = player:GetAttribute("PowerLevel") or data.PowerLevel,
+        HardwareParts = player:GetAttribute("HardwareParts") or data.HardwareParts,
+        PatchCables = player:GetAttribute("PatchCables") or data.PatchCables,
+        BestModelScore = player:GetAttribute("BestModelScore") or data.BestModelScore,
+        Hardware_CPU = player:GetAttribute("Hardware_CPU") == true,
+        Hardware_RAM = player:GetAttribute("Hardware_RAM") == true,
+        Hardware_GPU = player:GetAttribute("Hardware_GPU") == true,
+        Hardware_PSU = player:GetAttribute("Hardware_PSU") == true,
+        Cable_CPU_POWER = player:GetAttribute("Cable_CPU_POWER") == true,
+        Cable_GPU_POWER = player:GetAttribute("Cable_GPU_POWER") == true,
+        Cable_DATA_LINK = player:GetAttribute("Cable_DATA_LINK") == true,
+        Cable_COOLING_LINK = player:GetAttribute("Cable_COOLING_LINK") == true,
+        DesertLandOwned = player:GetAttribute("DesertLandOwned") == true,
+        ArchitectHired = player:GetAttribute("ArchitectHired") == true,
+        ConstructionCrewHired = player:GetAttribute("ConstructionCrewHired") == true,
+        DesertDataCenterBuilt = player:GetAttribute("DesertDataCenterBuilt") == true,
         ComputeModules = player:GetAttribute("ComputeModules") or data.ComputeModules,
         CableSpools = player:GetAttribute("CableSpools") or data.CableSpools,
         CoolingUnits = player:GetAttribute("CoolingUnits") or data.CoolingUnits,
