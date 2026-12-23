@@ -13,6 +13,17 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Facility shop refactored to a single server remote listener instead of one listener per player.
 - DataStore access must be enabled in Studio for testing; published experience permissions and runtime testing are still required.
 
+## Power, thermal and workforce simulation
+- Server-authoritative power capacity and facility demand calculations.
+- Five purchasable generator capacity upgrades; upgrade level persists across sessions.
+- Power deficit reduces passive income efficiency.
+- Server-side heat simulation, hysteresis-based overheat recovery and cooling-unit heat reduction.
+- Generator indicator changes state for normal, power-deficit and overheated conditions.
+- Five physical stage-specific facility shells with open-front access, shown according to network stage.
+- Workers are assigned Engineer, Researcher, Technician, Security or Manager roles and display their role above their model.
+- Server-created worker NPC visuals patrol between their home position and role-specific workstations using TweenService.
+- The HUD reports power demand/capacity, heat percentage and overheat status.
+
 ## Main progression
 1. Begin in a small manual AI laboratory.
 2. Earn cash and buy industrial supply crates.
@@ -89,4 +100,4 @@ These are fictional game tiers and progression labels.
 Sync this repository with Rojo or create matching Script, LocalScript and ModuleScript instances in a compatible Roblox editor. The src/shared folder maps to ReplicatedStorage.Shared; src/server/Services maps to ServerScriptService.Services.
 
 ## Testing and future work
-The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. Physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, additional power/cooling simulation and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
+The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. Physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, deeper role-specific worker productivity, interactive work tasks, physical cable routing and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
