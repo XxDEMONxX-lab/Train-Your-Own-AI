@@ -76,6 +76,20 @@ function InfrastructureService.BindPlayer(player: Player, plot)
                 break
             end
         end
+        if plot.StageBuildings then
+            for stageIndex, stageModel in ipairs(plot.StageBuildings) do
+                local visible = stageIndex == networkStage
+                stageModel:SetAttribute("Visible", visible)
+                for _, part in ipairs(stageModel:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.Transparency = visible and (part.Name == "GlazedFacade" and 0.35 or 0) or 1
+                        part.CanCollide = visible and part.Name == "MainBuilding"
+                    elseif part:IsA("BillboardGui") then
+                        part.Enabled = visible
+                    end
+                end
+            end
+        end
         player:SetAttribute("NetworkStage", networkStage)
         player:SetAttribute("RouterCount", routerCount)
         player:SetAttribute("RouterPortsPerRouter", Config.NetworkPortsPerRouter)
