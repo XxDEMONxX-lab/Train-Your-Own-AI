@@ -38,15 +38,15 @@ function UpgradeService.BindPlayer(player: Player, plot)
         cash.Value -= cost
         level += 1
         player:SetAttribute("UpgradeLevel", level)
-        local baseProduction = Config.StartingProduction + level * Config.UpgradeBonus
-        local workers = player:GetAttribute("WorkerCount") or 0
-        local multiplier = player:GetAttribute("DataCenterUnlocked") and Config.DataCenterProductionMultiplier or 1
-        player:SetAttribute("Production", math.floor((baseProduction + workers * Config.WorkerProductionBonus) * multiplier))
-
         if level >= Config.DataCenterUnlockLevel then
             player:SetAttribute("DataCenterUnlocked", true)
             PlotService.UnlockDataCenter(player)
         end
+
+        local baseProduction = Config.StartingProduction + level * Config.UpgradeBonus
+        local workers = player:GetAttribute("WorkerCount") or 0
+        local multiplier = player:GetAttribute("DataCenterUnlocked") and Config.DataCenterProductionMultiplier or 1
+        player:SetAttribute("Production", math.floor((baseProduction + workers * Config.WorkerProductionBonus) * multiplier))
         refreshPrompt()
     end)
 
