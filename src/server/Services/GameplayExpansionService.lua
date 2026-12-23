@@ -20,10 +20,10 @@ local COMPONENTS = {
     {Id="PSU", Label="Power Supply", Offset=Vector3.new(5, 3.2, -18)},
 }
 local CABLES = {
-    {Id="CPU_POWER", Label="CPU power", Offset=Vector3.new(-25, 3.2, -29)},
-    {Id="GPU_POWER", Label="GPU power", Offset=Vector3.new(-15, 3.2, -29)},
-    {Id="DATA_LINK", Label="Data bus", Offset=Vector3.new(-5, 3.2, -29)},
-    {Id="COOLING_LINK", Label="Cooling control", Offset=Vector3.new(5, 3.2, -29)},
+    {Id="CPU_POWER", Label="CPU power", Target="PSU", Offset=Vector3.new(-25, 3.2, -29)},
+    {Id="GPU_POWER", Label="GPU power", Target="GPU", Offset=Vector3.new(-15, 3.2, -29)},
+    {Id="DATA_LINK", Label="Data bus", Target="CPU", Offset=Vector3.new(-5, 3.2, -29)},
+    {Id="COOLING_LINK", Label="Cooling control", Target="RAM", Offset=Vector3.new(5, 3.2, -29)},
 }
 
 local function part(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3, material: Enum.Material?)
@@ -188,32 +188,70 @@ function Expansion.BindPlayer(player: Player, plot)
     local model=plot.Model
     local origin=plot.Origin
     local hardwareFolder=Instance.new("Folder"); hardwareFolder.Name="ManualHardware"; hardwareFolder.Parent=model
-    for _, item in ipairs(COMPONENTS) do
+    local hardwareSockets: {[string]: BasePart} = {}
+    local partsDepot=Instance.new("Folder"); partsDepot.Name="HardwarePartsDepot"; partsDepot.Parent=model
+    player:SetAttribute("CarryingHardware","")
+    player.CharacterRemoving:Connect(function() player:SetAttribute("CarryingHardware","") end)
+    for index, item in ipairs(COMPONENTS) do
         local node=part(hardwareFolder,"Hardware_"..item.Id,Vector3.new(5,3,4),origin+item.Offset,Color3.fromRGB(38,75,105),Enum.Material.Metal)
-        label(node,item.Label)
-        local p=prompt(node,"Install "..item.Label,"Hardware assembly")
-        p.Triggered:Connect(function(who)
-            if who~=player or not AntiCheatService.ValidatePrompt(player,p,"Install"..item.Id,0.7) then return end
-            if player:GetAttribute("Hardware_"..item.Id)==true then return end
+        hardwareSockets[item.Id]=node
+        label(node,item.Label.." SOCKET")
+        local install=prompt(node,"Install "..item.Label,"Assembly socket")
+        local pickupNode=part(partsDepot,"Pickup_"..item.Id,Vector3.new(2.8,2,2.8),origin+Vector3.new(-25+(index-1)*9,2.2,30),Color3.fromRGB(55,95,135),Enum.Material.Metal)
+        label(pickupNode,"PICK UP "..item.Id)
+        local pickup=prompt(pickupNode,"Pick up "..item.Id,"Hardware parts depot")
+        pickup.Triggered:Connect(function(who)
+            if who~=player or not AntiCheatService.ValidatePrompt(player,pickup,"Pickup"..item.Id,0.7) then return end
+            if player:GetAttribute("Hardware_"..item.Id)==true or player:GetAttribute("CarryingHardware")~="" then return end
+            if (player:GetAttribute("HardwareParts") or 0)<1 then return end
+            local character=player.Character
+            local hand=character and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm") or character:FindFirstChild("HumanoidRootPart"))
+            if not character or not hand or not hand:IsA("BasePart") then return end
+            local carried=part(character,"CarriedHardware",Vector3.new(1.5,0.8,1.2),hand.Position,Color3.fromRGB(80,170,225),Enum.Material.Metal)
+            carried.Anchored=false; carried.CanCollide=false; carried.Massless=true
+            carried.CFrame=hand.CFrame*CFrame.new(0,-0.65,-0.55)
+            local weld=Instance.new("WeldConstraint"); weld.Part0=hand; weld.Part1=carried; weld.Parent=carried
+            player:SetAttribute("CarryingHardware",item.Id)
+            pickup.ActionText="PICKED UP"
+        end)
+        install.Triggered:Connect(function(who)
+            if who~=player or not AntiCheatService.ValidatePrompt(player,install,"Install"..item.Id,0.7) then return end
+            if player:GetAttribute("Hardware_"..item.Id)==true or player:GetAttribute("CarryingHardware")~=item.Id then return end
             local stock=player:GetAttribute("HardwareParts") or 0
             if stock<1 then return end
             player:SetAttribute("HardwareParts",stock-1)
-            player:SetAttribute("Hardware_"..item.Id,true); p.ActionText="INSTALLED"
+            player:SetAttribute("CarryingHardware","")
+            local character=player.Character
+            local carried=character and character:FindFirstChild("CarriedHardware")
+            if carried then carried:Destroy() end
+            player:SetAttribute("Hardware_"..item.Id,true)
+            install.ActionText="INSTALLED"; pickup.ActionText="ALREADY INSTALLED"
             updateAssembly(player,plot)
         end)
+        if player:GetAttribute("Hardware_"..item.Id)==true then
+            install.ActionText="INSTALLED"; pickup.ActionText="ALREADY INSTALLED"
+        end
     end
     local cableFolder=Instance.new("Folder"); cableFolder.Name="ManualCableNodes"; cableFolder.Parent=model
     for _, item in ipairs(CABLES) do
         local node=part(cableFolder,"CableNode_"..item.Id,Vector3.new(2.2,2.2,2.2),origin+item.Offset,Config.Colors.Cyan,Enum.Material.Neon)
         label(node,item.Label)
+        local source=Instance.new("Attachment"); source.Parent=node
+        local targetPart=hardwareSockets[item.Target]
+        local target=Instance.new("Attachment"); target.Position=Vector3.new(0,0,-2); target.Parent=targetPart
+        local beam=Instance.new("Beam"); beam.Name="PatchCableBeam_"..item.Id
+        beam.Attachment0=source; beam.Attachment1=target; beam.Width0=0.12; beam.Width1=0.12
+        beam.Color=ColorSequence.new(Config.Colors.Cyan); beam.LightEmission=0.7
+        beam.Enabled=player:GetAttribute("Cable_"..item.Id)==true; beam.Parent=node
         local p=prompt(node,"Connect "..item.Label,"Patch cable routing")
+        if beam.Enabled then p.ActionText="CONNECTED" end
         p.Triggered:Connect(function(who)
             if who~=player or not AntiCheatService.ValidatePrompt(player,p,"Patch"..item.Id,0.7) then return end
             if player:GetAttribute("Cable_"..item.Id)==true then return end
             local stock=player:GetAttribute("PatchCables") or 0
             if stock<1 then return end
             player:SetAttribute("PatchCables",stock-1); player:SetAttribute("Cable_"..item.Id,true)
-            p.ActionText="CONNECTED"; updateAssembly(player,plot)
+            beam.Enabled=true; p.ActionText="CONNECTED"; updateAssembly(player,plot)
         end)
     end
     updateAssembly(player,plot)
