@@ -13,6 +13,9 @@
       },
       "Main": {
         "$path": "src/server/Main.server.lua"
+      },
+      "AntiCheat": {
+        "$path": "src/server/AntiCheat"
       }
     },
     "StarterPlayer": {
