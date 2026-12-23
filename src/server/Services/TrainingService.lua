@@ -37,6 +37,9 @@ function TrainingService.BindPlayer(player: Player, plot)
         local gen = player:GetAttribute("AIGeneration") or 1
         if gen >= Config.MaxAIGeneration then return end
         if player:GetAttribute("CablesConnected") ~= true or player:GetAttribute("CoolingOnline") ~= true then return end
+        if player:GetAttribute("PowerTripped") == true or player:GetAttribute("Overheated") == true then return end
+        if (player:GetAttribute("PowerEfficiency") or 0) < Config.MinimumTrainingPowerEfficiency then return end
+        if (player:GetAttribute("PowerCapacity") or 0) < (player:GetAttribute("PowerDemand") or math.huge) then return end
         if player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then return end
         local modules = player:GetAttribute("ComputeModules") or 0
         if modules < 1 then return end
@@ -48,21 +51,50 @@ function TrainingService.BindPlayer(player: Player, plot)
         busy[player] = true
         player:SetAttribute("AITraining", true)
         player:SetAttribute("AITrainingProgress", 0)
+        player:SetAttribute("TrainingPausedReason", "")
         refresh()
-        local trainingStarted = os.clock()
+        local workedSeconds = 0
+        local lastTick = os.clock()
         task.spawn(function()
-            while player.Parent and busy[player] do
-                local elapsed = os.clock() - trainingStarted
-                player:SetAttribute("AITrainingProgress", math.clamp(math.floor((elapsed / Config.TrainingDuration) * 100), 0, 99))
-                if elapsed >= Config.TrainingDuration then break end
+            while player.Parent and busy[player] and workedSeconds < Config.TrainingDuration do
                 task.wait(1)
+                local now = os.clock()
+                local delta = math.max(0, now - lastTick)
+                lastTick = now
+
+                local tripped = player:GetAttribute("PowerTripped") == true
+                local overheated = player:GetAttribute("Overheated") == true
+                local efficiency = player:GetAttribute("PowerEfficiency") or 0
+                local capacity = player:GetAttribute("PowerCapacity") or 0
+                local demand = player:GetAttribute("PowerDemand") or math.huge
+                local reason = nil
+
+                if tripped then
+                    reason = "POWER BREAKER TRIPPED"
+                elseif overheated then
+                    reason = "PAUSED • SYSTEM OVERHEATED"
+                elseif capacity < demand then
+                    reason = "PAUSED • INSUFFICIENT POWER"
+                elseif efficiency < Config.MinimumTrainingPowerEfficiency then
+                    reason = "PAUSED • LOW POWER EFFICIENCY"
+                elseif player:GetAttribute("CoolingOnline") ~= true then
+                    reason = "PAUSED • COOLING OFFLINE"
+                elseif player:GetAttribute("HardwareReady") ~= true or (player:GetAttribute("CableLinks") or 0) < 4 then
+                    reason = "PAUSED • HARDWARE / CABLE FAULT"
+                end
+
+                player:SetAttribute("TrainingPausedReason", reason or "")
+                if not reason then
+                    workedSeconds += delta * math.clamp(efficiency, 0, 1)
+                end
+                player:SetAttribute("AITrainingProgress", math.clamp(math.floor((workedSeconds / Config.TrainingDuration) * 100), 0, 99))
             end
-        end)
-        task.delay(Config.TrainingDuration, function()
-            if player.Parent then
+
+            if player.Parent and busy[player] then
                 player:SetAttribute("AIGeneration", math.min(Config.MaxAIGeneration, gen + 1))
                 player:SetAttribute("AITraining", false)
                 player:SetAttribute("AITrainingProgress", 100)
+                player:SetAttribute("TrainingPausedReason", "")
                 updateProduction(player)
                 if gen + 1 == Config.MaxAIGeneration and (player:GetAttribute("UpgradeLevel") or 0) >= Config.MaxUpgradeLevel then
                     player:SetAttribute("DataCenterUnlocked", true)
