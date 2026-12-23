@@ -97,6 +97,27 @@ local function createPlot(index: number)
     addLabel(workerStation, "WORKFORCE")
     local workerPrompt = createPrompt(workerStation, "Hire Worker", "Automation Team")
 
+    local supply = makePart(model, "SupplyTerminal", Vector3.new(5, 5, 4), origin + Vector3.new(-27, 5.7, 18), Color3.fromRGB(50, 75, 100), Enum.Material.Metal)
+    addLabel(supply, "SUPPLY ORDERS")
+    local supplyPrompt = createPrompt(supply, "Order crate", "Industrial Supplies")
+    local portA = makePart(model, "CablePort_A", Vector3.new(2, 2, 2), origin + Vector3.new(-25, 3, -8), Config.Colors.Blue, Enum.Material.Metal)
+    local portB = makePart(model, "CablePort_B", Vector3.new(2, 2, 2), origin + Vector3.new(-8, 3, -8), Config.Colors.Cyan, Enum.Material.Metal)
+    addLabel(portA, "POWER PORT A"); addLabel(portB, "DATA PORT B")
+    local attA = Instance.new("Attachment"); attA.Parent = portA
+    local attB = Instance.new("Attachment"); attB.Parent = portB
+    local cableBeam = Instance.new("Beam")
+    cableBeam.Attachment0 = attA; cableBeam.Attachment1 = attB
+    cableBeam.Width0 = 0.28; cableBeam.Width1 = 0.28
+    cableBeam.Color = ColorSequence.new(Config.Colors.Cyan)
+    cableBeam.LightEmission = 0.8; cableBeam.Enabled = false; cableBeam.Parent = portA
+    local cablePrompt = createPrompt(portA, "Connect cable", "Power + Data Link")
+    local cooler = makePart(model, "LiquidCoolingUnit", Vector3.new(6, 4, 5), origin + Vector3.new(26, 4.5, 18), Color3.fromRGB(35, 90, 115), Enum.Material.Metal)
+    addLabel(cooler, "LIQUID COOLING")
+    local coolingPrompt = createPrompt(cooler, "Install cooling unit", "Cooling System")
+    local training = makePart(model, "TrainingConsole", Vector3.new(7, 5, 5), origin + Vector3.new(0, 5.7, -28), Config.Colors.Purple, Enum.Material.Neon)
+    addLabel(training, "AI TRAINING")
+    local trainingPrompt = createPrompt(training, "Train next generation", "AI Research Console")
+
     -- Final-tier data center is built when the player reaches the required research level.
     local dataCenter = Instance.new("Model")
     dataCenter.Name = "AIDataCenter"
@@ -124,6 +145,8 @@ local function createPlot(index: number)
         Model = model, Origin = origin, SignLabel = signLabel,
         UpgradePrompt = upgradePrompt, GeneratorPrompt = generatorPrompt,
         WorkerPrompt = workerPrompt, DataCenter = dataCenter,
+        SupplyPrompt = supplyPrompt, CablePrompt = cablePrompt, CableBeam = cableBeam,
+        CoolingPrompt = coolingPrompt, TrainingPrompt = trainingPrompt,
     }
 end
 
