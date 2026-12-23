@@ -6,6 +6,8 @@ local EconomyService = require(script.Parent.Services:WaitForChild("EconomyServi
 local PlotService = require(script.Parent.Services:WaitForChild("PlotService"))
 local UpgradeService = require(script.Parent.Services:WaitForChild("UpgradeService"))
 local WorkerService = require(script.Parent.Services:WaitForChild("WorkerService"))
+local InfrastructureService = require(script.Parent.Services:WaitForChild("InfrastructureService"))
+local TrainingService = require(script.Parent.Services:WaitForChild("TrainingService"))
 
 PlotService.Init()
 EconomyService.StartProduction()
@@ -21,6 +23,8 @@ local function setupPlayer(player: Player)
     end
     UpgradeService.BindPlayer(player, plot)
     WorkerService.BindPlayer(player, plot)
+    InfrastructureService.BindPlayer(player, plot)
+    TrainingService.BindPlayer(player, plot)
     player.CharacterAdded:Connect(function(character)
         PlotService.TeleportToPlot(player, character)
     end)
