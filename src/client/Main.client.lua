@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local remotes = ReplicatedStorage:WaitForChild("AIUltimateRemotes")
 local shopRemote = remotes:WaitForChild("ShopPurchase") :: RemoteEvent
 local redeemRemote = remotes:WaitForChild("RedeemCode") :: RemoteEvent
+local modelSetupRemote = remotes:WaitForChild("ModelSetup") :: RemoteEvent
 
 local COLORS = {
     Background = Color3.fromRGB(7, 13, 25),
@@ -740,6 +741,17 @@ local function updateStats()
     local computeLoad = attributeNumber("DataCenterComputeLoad", 0)
     local throughput = attributeNumber("DataCenterThroughputTFLOPS", 0)
     local trainingProgress = attributeNumber("AITrainingProgress", 0)
+    local modelName = player:GetAttribute("ModelName") or "BestAI"
+    local modelQuality = attributeNumber("ModelQuality", 0)
+    local datasetSize = attributeNumber("DatasetSize", 100)
+    local datasetQuality = attributeNumber("DatasetQuality", 50)
+    local serverHealth = attributeNumber("ServerHealth", 100)
+    local hardwarePerformance = attributeNumber("HardwarePerformance", 0)
+    local researcherEfficiency = attributeNumber("ResearcherEfficiency", 0)
+    dcTraining.Text = modelName .. " • Q" .. tostring(modelQuality) .. " • " .. (training and ("TRAINING " .. tostring(trainingProgress) .. "%") or "STANDBY")
+    dcStorage.Text = tostring(datasetSize) .. " DATA • QUALITY " .. tostring(datasetQuality)
+    dcLoad.Text = "HW " .. tostring(hardwarePerformance) .. "% • WORKERS +" .. tostring(researcherEfficiency)
+    dcThroughput.Text = "SERVER HEALTH " .. tostring(serverHealth) .. "%"
     dcStatus.Text = dcUnlocked and "ONLINE" or "LOCKED • STAGE 5"
     dcRacks.Text = tostring(serverRacks) .. " / " .. tostring(Config.DataCenterServerRacks)
     dcGpu.Text = tostring(gpuClusters) .. " / " .. tostring(Config.DataCenterGPUClusters)
@@ -764,6 +776,7 @@ local attributeKeys = {
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
     "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
+    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
@@ -782,4 +795,79 @@ end)
 updateStats()
 updateCash()
 applyScale()
-print("Build an AI: Ultimate UI Version 4.0 loaded.")
+-- First-session setup: BestAI is prefilled and can be changed once.
+local setupOverlay = Instance.new("Frame")
+setupOverlay.Name = "AIModelSetup"
+setupOverlay.Size = UDim2.fromScale(1, 1)
+setupOverlay.BackgroundColor3 = Color3.new(0, 0, 0)
+setupOverlay.BackgroundTransparency = 0.22
+setupOverlay.Visible = false
+setupOverlay.ZIndex = 50
+setupOverlay.Parent = gui
+local setupCard = Instance.new("Frame")
+setupCard.AnchorPoint = Vector2.new(0.5, 0.5)
+setupCard.Position = UDim2.fromScale(0.5, 0.5)
+setupCard.Size = UDim2.new(1, -36, 0, 205)
+setupCard.BackgroundColor3 = COLORS.Surface
+setupCard.BorderSizePixel = 0
+setupCard.ZIndex = 51
+setupCard.Parent = setupOverlay
+round(setupCard, 16)
+outline(setupCard, COLORS.Cyan, 0.2)
+local setupTitle = text(setupCard, "NAME YOUR AI MODEL", 16, COLORS.Cyan, true)
+setupTitle.Position = UDim2.fromOffset(16, 15)
+setupTitle.Size = UDim2.new(1, -32, 0, 25)
+setupTitle.ZIndex = 52
+local setupInfo = text(setupCard, "Your one AI model evolves through all 10 generations.", 11, COLORS.Muted, false)
+setupInfo.Position = UDim2.fromOffset(16, 45)
+setupInfo.Size = UDim2.new(1, -32, 0, 35)
+setupInfo.ZIndex = 52
+local setupInput = Instance.new("TextBox")
+setupInput.Name = "ModelNameInput"
+setupInput.Position = UDim2.fromOffset(16, 87)
+setupInput.Size = UDim2.new(1, -32, 0, 38)
+setupInput.BackgroundColor3 = COLORS.Surface3
+setupInput.BorderSizePixel = 0
+setupInput.Text = "BestAI"
+setupInput.PlaceholderText = "BestAI"
+setupInput.TextColor3 = COLORS.White
+setupInput.TextSize = 14
+setupInput.Font = Enum.Font.GothamBold
+setupInput.ClearTextOnFocus = false
+setupInput.MaxLength = 20
+setupInput.ZIndex = 52
+setupInput.Parent = setupCard
+round(setupInput, 9)
+local setupButton = button(setupCard, "CREATE MY AI", COLORS.Blue, 40)
+setupButton.Position = UDim2.fromOffset(16, 140)
+setupButton.Size = UDim2.new(1, -32, 0, 40)
+setupButton.ZIndex = 52
+local setupSent = false
+local function submitModelName()
+    if setupSent then return end
+    local name = string.gsub(setupInput.Text, "^%s*(.-)%s*$", "%1")
+    if #name < 3 then setupInfo.Text = "Use at least 3 characters."; return end
+    setupSent = true
+    setupButton.Text = "SAVING..."
+    modelSetupRemote:FireServer(name)
+end
+setupButton.Activated:Connect(submitModelName)
+modelSetupRemote.OnClientEvent:Connect(function(kind, value)
+    if kind == "SetupRequired" then
+        setupOverlay.Visible = true
+        setupInput.Text = "BestAI"
+    elseif kind == "Saved" then
+        setupOverlay.Visible = false
+        notify("Your AI model is now named " .. tostring(value) .. ".", true)
+    elseif kind == "Error" then
+        setupSent = false
+        setupButton.Text = "CREATE MY AI"
+        setupInfo.Text = tostring(value)
+    end
+end)
+if not player:GetAttribute("ModelNameConfirmed") then
+    task.delay(1, function()
+        if not player:GetAttribute("ModelNameConfirmed") then setupOverlay.Visible = true end
+    end)
+end
+print("Build an AI: Ultimate UI Version 5.0 loaded.")
