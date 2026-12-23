@@ -43,6 +43,13 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Network stage follows AI Generation: Gen 1-2 = Stage 1, Gen 3-4 = Stage 2, Gen 5-6 = Stage 3, Gen 7-8 = Stage 4, Gen 9-10 = Stage 5.
 - Expansion routers are revealed in the plot as each stage unlocks.
 
+## Redeem codes
+- Codes are validated and rewarded exclusively by the server.
+- Each code can be redeemed once per player; redemption history is stored in the existing player DataStore.
+- The Shop tab includes a mobile-friendly redeem-code panel.
+- Sample active codes: `BUILD2026`, `AIULTIMATE`, and `DATACENTER`.
+- Edit rewards in `src/server/Services/RedeemCodeService.lua` to add, change or retire codes.
+
 ## Facility shop
 - A mobile Shop button opens a scrollable facility catalogue.
 - Mega Server Hall: Gen 3 + Stage 2.
