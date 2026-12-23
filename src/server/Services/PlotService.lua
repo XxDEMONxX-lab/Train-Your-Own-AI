@@ -121,7 +121,7 @@ local function createPlot(index: number)
         stageModel.Name = spec.Name
         stageModel.Parent = stageFolder
         -- All tiers occupy the back-left campus corner so existing gameplay stations stay accessible.
-        local center = origin + Vector3.new(-20, 1 + spec.Height / 2, -25)
+        local center = origin + Vector3.new(-20, 1 + spec.Height / 2, -27)
         local floor = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, 0.8, spec.Depth), center - Vector3.new(0, spec.Height / 2 - 0.4, 0), Color3.fromRGB(18,30,48), Enum.Material.Metal)
         floor.Transparency = 1
         local wallHeight = spec.Height - 1
