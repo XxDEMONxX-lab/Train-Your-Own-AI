@@ -9,7 +9,7 @@ local EnergyService = {}
 local bound: {[Player]: boolean} = {}
 local playerPlots: {[Player]: any} = {}
 
-local function refresh(player: Player)
+local function refresh(player: Player, advanceThermal: boolean?)
     local level = player:GetAttribute("PowerLevel") or 0
     local generation = player:GetAttribute("AIGeneration") or 1
     local workers = player:GetAttribute("WorkerCount") or 0
@@ -22,18 +22,20 @@ local function refresh(player: Player)
     local efficiency = math.clamp(capacity / math.max(demand, 1), 0.25, 1)
     if player:GetAttribute("PowerTripped") == true then efficiency = 0.1 end
     local heat = player:GetAttribute("Heat") or Config.BaseHeat
-    if demand > capacity then
-        heat += ((demand - capacity) / math.max(capacity, 1)) * Config.HeatPerPowerDeficit
-    else
-        heat += generation * 0.12
+    if advanceThermal == true then
+        if demand > capacity then
+            heat += ((demand - capacity) / math.max(capacity, 1)) * Config.HeatPerPowerDeficit
+        else
+            heat += generation * 0.12
+        end
+        if training then heat += Config.TrainingHeatPerTick end
+        if player:GetAttribute("CoolingOnline") == true then
+            heat -= Config.CoolingHeatReduction
+        else
+            heat -= 1.5
+        end
+        heat = math.clamp(heat, 0, 120)
     end
-    if training then heat += Config.TrainingHeatPerTick end
-    if player:GetAttribute("CoolingOnline") == true then
-        heat -= Config.CoolingHeatReduction
-    else
-        heat -= 1.5
-    end
-    heat = math.clamp(heat, 0, 120)
     local overheated = player:GetAttribute("Overheated") == true
     if heat >= Config.OverheatThreshold then overheated = true end
     if heat <= Config.OverheatThreshold - 25 then overheated = false end
@@ -99,7 +101,7 @@ function EnergyService.Start()
         while true do
             task.wait(Config.HeatTickSeconds)
             for _, player in ipairs(Players:GetPlayers()) do
-                if bound[player] and player:GetAttribute("AIUltimateReady") == true then refresh(player) end
+                if bound[player] and player:GetAttribute("AIUltimateReady") == true then refresh(player, true) end
             end
         end
     end)
