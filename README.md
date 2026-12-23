@@ -10,6 +10,13 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 5. Hire workers to automate the lab and scale production.
 6. Reach Research Level 10 and AI Generation 10 to unlock the ultimate AI data center.
 
+## Five-stage network progression
+- Stages 1-3 use one main router with 10 physical network ports.
+- Stage 4 expands the network to 4 routers (40 total ports).
+- Stage 5 expands the network to 8 routers (80 total ports).
+- Network stage follows AI Generation: Gen 1-2 = Stage 1, Gen 3-4 = Stage 2, Gen 5-6 = Stage 3, Gen 7-8 = Stage 4, Gen 9-10 = Stage 5.
+- Expansion routers are revealed in the plot as each stage unlocks.
+
 ## Ten AI generations
 1. Basic Neural Core
 2. Adaptive Neural Network
