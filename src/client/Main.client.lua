@@ -276,6 +276,8 @@ workerRolesValue.Size = UDim2.new(1, -22, 0, 43)
 local inventoryCompute = statCard(inventoryPage, "COMPUTE MODULES", "0", COLORS.Cyan)
 local inventoryCables = statCard(inventoryPage, "CABLE SPOOLS", "0", COLORS.Gold)
 local inventoryCooling = statCard(inventoryPage, "COOLING UNITS", "0", COLORS.Green)
+local inventoryHardware = statCard(inventoryPage, "HARDWARE PARTS", "0", COLORS.Purple)
+local inventoryPatchCables = statCard(inventoryPage, "PATCH CABLES", "0", COLORS.Cyan)
 local inventoryCapacity = makeCard(inventoryPage, 62)
 local inventoryCapacityText = text(inventoryCapacity, "SUPPLY STORAGE  •  Quantities update from your server profile.", 10, COLORS.Muted, false)
 inventoryCapacityText.Position = UDim2.fromOffset(11, 10)
@@ -714,6 +716,8 @@ local function updateStats()
     inventoryCompute.Text = tostring(compute)
     inventoryCables.Text = tostring(cables)
     inventoryCooling.Text = tostring(cooling)
+    inventoryHardware.Text = tostring(attributeNumber("HardwareParts",0))
+    inventoryPatchCables.Text = tostring(attributeNumber("PatchCables",0))
     statsGeneration.Text = tostring(generation) .. " / 10"
     statsProduction.Text = tostring(production) .. " / SEC"
     statsEfficiency.Text = tostring(math.floor(efficiency * 100)) .. "%"
