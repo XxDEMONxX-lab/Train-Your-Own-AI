@@ -162,14 +162,14 @@ local function buildFacility(plot)
 end
 
 local function updateTelemetry(player: Player)
-    local unlocked = player:GetAttribute("DataCenterUnlocked") == true
+    local stageActive = (player:GetAttribute("NetworkStage") or 1) >= 5
     local generation = player:GetAttribute("AIGeneration") or 1
     local training = player:GetAttribute("AITraining") == true
-    local racks = unlocked and Config.DataCenterServerRacks or 0
-    local clusters = unlocked and Config.DataCenterGPUClusters or 0
-    local storage = unlocked and math.min(Config.DataCenterStorageCapacityTB, generation * 120) or 0
-    local load = unlocked and (training and math.min(100, 72 + generation * 2) or 18 + generation * 2) or 0
-    local throughput = unlocked and (clusters * (generation * 125)) or 0
+    local racks = stageActive and Config.DataCenterServerRacks or 0
+    local clusters = stageActive and Config.DataCenterGPUClusters or 0
+    local storage = stageActive and math.min(Config.DataCenterStorageCapacityTB, generation * 120) or 0
+    local load = stageActive and (training and math.min(100, 72 + generation * 2) or 18 + generation * 2) or 0
+    local throughput = stageActive and (clusters * (generation * 125)) or 0
 
     player:SetAttribute("DataCenterServerRacksOnline", racks)
     player:SetAttribute("DataCenterGPUClustersOnline", clusters)
@@ -183,17 +183,18 @@ function DataCenterService.BindPlayer(player: Player, plot)
     bound[player] = true
     local facility, monitorText = buildFacility(plot)
     local function refresh()
-        local unlocked = player:GetAttribute("DataCenterUnlocked") == true
-        setFacilityVisible(facility, unlocked)
+        local stageActive = (player:GetAttribute("NetworkStage") or 1) >= 5
+        local finalCoreUnlocked = player:GetAttribute("DataCenterUnlocked") == true
+        setFacilityVisible(facility, stageActive)
         updateTelemetry(player)
         local generation = player:GetAttribute("AIGeneration") or 1
         local training = player:GetAttribute("AITraining") == true
         local progress = player:GetAttribute("AITrainingProgress") or 0
         local load = player:GetAttribute("DataCenterComputeLoad") or 0
         local throughput = player:GetAttribute("DataCenterThroughputTFLOPS") or 0
-        monitorText.Text = unlocked and string.format("ULTIMATE AI DATA CENTER\nGENERATION %d / 10\nGPU CLUSTERS: %d\nCOMPUTE LOAD: %d%%\nTHROUGHPUT: %d TFLOPS\n%s", generation, Config.DataCenterGPUClusters, load, throughput, training and ("AI MODEL TRAINING: " .. tostring(progress) .. "%") or "TRAINING SYSTEM: STANDBY") or "ULTIMATE AI DATA CENTER\nLOCKED • REQUIRES GEN 10 + RESEARCH 10"
+        monitorText.Text = stageActive and string.format("ULTIMATE AI DATA CENTER\nGENERATION %d / 10\nGPU CLUSTERS: %d\nCOMPUTE LOAD: %d%%\nTHROUGHPUT: %d TFLOPS\n%s\n%s", generation, Config.DataCenterGPUClusters, load, throughput, training and ("AI MODEL TRAINING: " .. tostring(progress) .. "%") or "TRAINING SYSTEM: STANDBY", finalCoreUnlocked and "ULTIMATE AI CORE: ONLINE" or "ULTIMATE AI CORE: GEN 10 + RESEARCH 10") or "ULTIMATE AI DATA CENTER\nLOCKED • REACH GENERATION 9"
     end
-    for _, attribute in ipairs({"DataCenterUnlocked", "AIGeneration", "AITraining", "AITrainingProgress"}) do
+    for _, attribute in ipairs({"DataCenterUnlocked", "AIGeneration", "NetworkStage", "AITraining", "AITrainingProgress"}) do
         player:GetAttributeChangedSignal(attribute):Connect(refresh)
     end
     refresh()
