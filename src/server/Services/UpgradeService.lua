@@ -7,6 +7,7 @@ local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 local UpgradeService = {}
+local manualCooldowns: {[Player]: number} = {}
 
 local function upgradeCost(level: number): number
     return math.floor(Config.FirstUpgradeCost * (Config.UpgradeCostMultiplier ^ level))
