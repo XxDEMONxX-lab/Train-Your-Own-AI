@@ -27,6 +27,10 @@ local function redeem(player: Player, rawCode: any)
         send(player, "Your profile is still loading. Try again shortly.", false)
         return
     end
+    if not PlayerDataService.IsPersistenceAvailable(player) then
+        send(player, "Redeem codes are temporarily unavailable because your save could not load safely.", false)
+        return
+    end
     if not AntiCheatService.AllowRemote(player, "RedeemCode", 4, 10) then return end
     if typeof(rawCode) ~= "string" or #rawCode < 1 or #rawCode > 32 then
         send(player, "Enter a valid code.", false)
