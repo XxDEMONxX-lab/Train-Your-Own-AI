@@ -125,25 +125,25 @@ local function makeDesertSite(plot, player: Player)
     end
     landPrompt.Triggered:Connect(function(who)
         if who~=player or not AntiCheatService.ValidatePrompt(player,landPrompt,"BuyDesertLand",2) then return end
-        if player:GetAttribute("NetworkStage")<4 or player:GetAttribute("DesertLandOwned")==true then return end
-        if not cash(player,250000) then return end
+        if (player:GetAttribute("NetworkStage") or 1)<4 or player:GetAttribute("DesertLandOwned")==true then return end
+        if not cash(player,Config.DesertLandCost) then return end
         player:SetAttribute("DesertLandOwned",true); visuals()
     end)
     architectPrompt.Triggered:Connect(function(who)
         if who~=player or not AntiCheatService.ValidatePrompt(player,architectPrompt,"HireArchitect",2) then return end
         if player:GetAttribute("DesertLandOwned")~=true or player:GetAttribute("ArchitectHired")==true then return end
-        if not cash(player,50000) then return end
+        if not cash(player,Config.DesertArchitectCost) then return end
         player:SetAttribute("ArchitectHired",true); architectPrompt.ActionText="ARCHITECT HIRED"
     end)
     crewPrompt.Triggered:Connect(function(who)
         if who~=player or not AntiCheatService.ValidatePrompt(player,crewPrompt,"HireConstructionCrew",2) then return end
         if player:GetAttribute("ArchitectHired")~=true or player:GetAttribute("ConstructionCrewHired")==true then return end
-        if not cash(player,25000) then return end
+        if not cash(player,Config.ConstructionCrewCost) then return end
         player:SetAttribute("ConstructionCrewHired",true); crewPrompt.ActionText="CREW HIRED"
         player:SetAttribute("ConstructionInProgress",true); player:SetAttribute("ConstructionProgress",0)
         task.spawn(function()
             for step=1,6 do
-                task.wait(15)
+                task.wait(Config.DesertConstructionSeconds/6)
                 if not player.Parent then return end
                 player:SetAttribute("ConstructionProgress",math.floor(step/6*100))
             end
@@ -163,6 +163,8 @@ local function makeDesertSite(plot, player: Player)
         end)
     end)
     visuals()
+    if player:GetAttribute("ArchitectHired")==true then architectPrompt.ActionText="ARCHITECT HIRED" end
+    if player:GetAttribute("ConstructionCrewHired")==true then crewPrompt.ActionText="CREW HIRED" end
 end
 
 function Expansion.BindPlayer(player: Player, plot)
