@@ -114,14 +114,15 @@ local function createPlot(index: number)
         {Name="Stage2_AI_Office", Label="CITY LOFT", Color=Color3.fromRGB(25,88,115), Width=25, Height=13, Depth=16},
         {Name="Stage3_Research_Lab", Label="BRICK WAREHOUSE", Color=Color3.fromRGB(48,48,112), Width=28, Height=16, Depth=18},
         {Name="Stage4_Network_Campus", Label="NETWORK CAMPUS", Color=Color3.fromRGB(35,75,112), Width=31, Height=20, Depth=20},
-        {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=34, Height=24, Depth=22},
+        {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE AI DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=48, Height=36, Depth=44},
     }
     for stageIndex, spec in ipairs(stageSpecs) do
         local stageModel = Instance.new("Model")
         stageModel.Name = spec.Name
         stageModel.Parent = stageFolder
         -- All tiers occupy the back-left campus corner so existing gameplay stations stay accessible.
-        local center = origin + Vector3.new(-20, 1 + spec.Height / 2, -27)
+        local centerOffset = stageIndex == 5 and Vector3.new(-13, 1 + spec.Height / 2, -16) or Vector3.new(-20, 1 + spec.Height / 2, -27)
+        local center = origin + centerOffset
         local floor = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, 0.8, spec.Depth), center - Vector3.new(0, spec.Height / 2 - 0.4, 0), Color3.fromRGB(18,30,48), Enum.Material.Metal)
         floor.Transparency = 1
         local wallHeight = spec.Height - 1
