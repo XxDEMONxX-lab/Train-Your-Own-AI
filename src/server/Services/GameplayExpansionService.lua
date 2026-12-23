@@ -264,6 +264,8 @@ function Expansion.BindPlayer(player: Player, plot)
     end)
 
     local rows=createLeaderboard(model,origin)
+    local savedBest=player:GetAttribute("BestModelScore") or 0
+    if savedBest>0 then task.spawn(function() pcall(function() BestScores:SetAsync(tostring(player.UserId),savedBest) end) end) end
     task.spawn(function()
         while player.Parent and bound[player] do
             refreshLeaderboard(rows); task.wait(60)
