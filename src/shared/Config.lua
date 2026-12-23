@@ -11,6 +11,15 @@ local Config = {
     UpgradeBonus = 5,
     FirstUpgradeCost = 250,
     UpgradeCostMultiplier = 1.6,
+    MaxUpgradeLevel = 10,
+
+    WorkerBaseCost = 500,
+    WorkerCostMultiplier = 1.75,
+    WorkerProductionBonus = 12,
+    MaxWorkers = 12,
+
+    DataCenterUnlockLevel = 10,
+    DataCenterProductionMultiplier = 3,
 
     ProductionTickSeconds = 1,
 
@@ -22,6 +31,7 @@ local Config = {
         Purple = Color3.fromRGB(155, 75, 255),
         White = Color3.fromRGB(235, 245, 255),
         Muted = Color3.fromRGB(135, 160, 185),
+        Gold = Color3.fromRGB(255, 190, 65),
     },
 }
 
