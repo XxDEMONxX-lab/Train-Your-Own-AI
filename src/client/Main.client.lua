@@ -373,6 +373,7 @@ dcHintText.Position = UDim2.fromOffset(11, 12)
 dcHintText.Size = UDim2.new(1, -22, 0, 62)
 
 local achievementCards: {[string]: TextLabel} = {}
+local achievementStates: {[string]: boolean} = {}
 local function achievementNumber(name: string, fallback: number): number
     local value = player:GetAttribute(name)
     return typeof(value) == "number" and value or fallback
@@ -633,7 +634,7 @@ notify = function(message: string, success: boolean?)
     toast.Text = message
     table.insert(notificationHistory, 1, message)
     while #notificationHistory > 5 do table.remove(notificationHistory) end
-    notificationHistoryValue.Text = table.concat(notificationHistory, "\\n")
+    notificationHistoryValue.Text = table.concat(notificationHistory, "\n")
     notificationHistoryValue.TextColor3 = success == false and COLORS.Red or COLORS.Muted
     toast.TextColor3 = success == false and COLORS.Red or COLORS.White
     toast.Visible = true
@@ -876,6 +877,11 @@ local function updateStats()
     for _, definition in ipairs(achievementDefinitions) do
         local status = achievementCards[definition.Id]
         local unlocked = definition.Check()
+        local previous = achievementStates[definition.Id]
+        if previous == false and unlocked then
+            notify("Achievement unlocked: " .. definition.Title, true)
+        end
+        achievementStates[definition.Id] = unlocked
         status.Text = unlocked and "UNLOCKED" or "LOCKED"
         status.TextColor3 = unlocked and COLORS.Green or COLORS.Red
     end
@@ -1007,7 +1013,7 @@ local tutorialTitle = text(tutorialCard, "WELCOME TO YOUR AI FACILITY", 15, COLO
 tutorialTitle.Position = UDim2.fromOffset(15, 14)
 tutorialTitle.Size = UDim2.new(1, -30, 0, 24)
 tutorialTitle.ZIndex = 62
-local tutorialBody = text(tutorialCard, "1. Build your computer hardware.\\n2. Connect power, data and cooling.\\n3. Gather compute modules and datasets.\\n4. Train your one AI model through 10 generations.\\n5. Expand into the ultimate data center.", 11, COLORS.White, false)
+local tutorialBody = text(tutorialCard, "1. Build your computer hardware.\n2. Connect power, data and cooling.\n3. Gather compute modules and datasets.\n4. Train your one AI model through 10 generations.\n5. Expand into the ultimate data center.", 11, COLORS.White, false)
 tutorialBody.Position = UDim2.fromOffset(15, 48)
 tutorialBody.Size = UDim2.new(1, -30, 0, 112)
 tutorialBody.ZIndex = 62
@@ -1028,8 +1034,4 @@ modelSetupRemote.OnClientEvent:Connect(function(kind)
         task.delay(0.6, showTutorial)
     end
 end)
-if player:GetAttribute("ModelNameConfirmed") then
-    task.delay(1.5, showTutorial)
-end
-
 print("Train Your Own AI UI Version 6.0 loaded.")
