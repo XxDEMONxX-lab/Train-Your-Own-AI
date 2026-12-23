@@ -42,7 +42,7 @@ local function refresh(player: Player)
     local plot = playerPlots[player]
     if plot and plot.PowerGenerator then
         plot.PowerGenerator.Color = overheated and Color3.fromRGB(210, 45, 55) or (demand > capacity and Color3.fromRGB(220, 145, 45) or Color3.fromRGB(55, 145, 105))
-        local indicator = plot.PowerGenerator:FindFirstChild("GridIndicator")
+        local indicator = plot.PowerGenerator:FindFirstChild("GridIndicator") :: PointLight?
         if not indicator then
             indicator = Instance.new("PointLight")
             indicator.Name = "GridIndicator"
@@ -52,8 +52,11 @@ local function refresh(player: Player)
         end
         indicator.Color = overheated and Color3.fromRGB(255, 45, 55) or (demand > capacity and Color3.fromRGB(255, 175, 55) or Color3.fromRGB(70, 255, 165))
     end
-    if plot and plot.CoolingPrompt and plot.CoolingPrompt.Parent then
-        plot.CoolingPrompt.Parent.Color = player:GetAttribute("CoolingOnline") == true and Color3.fromRGB(35, 155, 190) or Color3.fromRGB(85, 90, 105)
+    if plot and plot.CoolingPrompt then
+        local cooler = plot.CoolingPrompt.Parent
+        if cooler and cooler:IsA("BasePart") then
+            cooler.Color = player:GetAttribute("CoolingOnline") == true and Color3.fromRGB(35, 155, 190) or Color3.fromRGB(85, 90, 105)
+        end
     end
 end
 
