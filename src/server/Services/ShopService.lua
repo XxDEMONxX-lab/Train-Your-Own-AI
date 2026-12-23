@@ -75,6 +75,7 @@ end
 function ShopService.BindPlayer(player: Player, plot)
     purchased[player] = {}
     player:SetAttribute("ShopPurchasedCount", 0)
+    player:SetAttribute("ShopProductionBonus", 0)
     remote.OnServerEvent:Connect(function(who, itemId)
         if who ~= player or typeof(itemId) ~= "string" then return end
         local item = getItem(itemId)
@@ -102,7 +103,7 @@ function ShopService.BindPlayer(player: Player, plot)
         local itemIndex = table.find(Config.ShopItems, item) or 1
         buildStructure(plot, item, itemIndex)
         player:SetAttribute("ShopPurchasedCount", (player:GetAttribute("ShopPurchasedCount") or 0) + 1)
-        player:SetAttribute("Production", (player:GetAttribute("Production") or Config.StartingProduction) + item.ProductionBonus)
+        player:SetAttribute("ShopProductionBonus", (player:GetAttribute("ShopProductionBonus") or 0) + item.ProductionBonus)
         remote:FireClient(player, "Result", item.Name .. " purchased and constructed! Production +" .. item.ProductionBonus .. "/sec.")
     end)
 end
