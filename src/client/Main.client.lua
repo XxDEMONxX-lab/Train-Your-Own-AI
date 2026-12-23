@@ -332,6 +332,13 @@ researchHintText.Size = UDim2.new(1, -22, 0, 48)
 -- Workers page
 local workersCount = statCard(workersPage, "ACTIVE WORKERS", "0 / 12", COLORS.Cyan)
 local workersRoles = statCard(workersPage, "AVAILABLE JOB ROLES", "5 ROLES", COLORS.Purple)
+local workerImpactCard = makeCard(workersPage, 78)
+local workerImpactTitle = text(workerImpactCard, "WORKFORCE CONTRIBUTION", 10, COLORS.Cyan, true)
+workerImpactTitle.Position = UDim2.fromOffset(11, 8)
+workerImpactTitle.Size = UDim2.new(1, -22, 0, 16)
+local workerImpactText = text(workerImpactCard, "Research +0 • Engineering +0 • Maintenance +0", 10, COLORS.White, false)
+workerImpactText.Position = UDim2.fromOffset(11, 29)
+workerImpactText.Size = UDim2.new(1, -22, 0, 38)
 local workersHint = makeCard(workersPage, 100)
 local workersHintTitle = text(workersHint, "WORKFORCE MANAGEMENT", 11, COLORS.Cyan, true)
 workersHintTitle.Position = UDim2.fromOffset(11, 9)
@@ -567,6 +574,20 @@ shopFilterButton.Position = UDim2.new(0.52, 0, 0, 6)
 shopFilterButton.Size = UDim2.new(0.45, -9, 0, 32)
 local shopFilterMode = "ALL"
 local shopCards: {any} = {}
+local compareSelection: {any} = {}
+local function updateShopComparison()
+    if #compareSelection == 0 then
+        shopCompareText.Text = "Tap COMPARE on two facilities to review cost, production gain and estimated payback."
+    elseif #compareSelection == 1 then
+        local first = compareSelection[1]
+        shopCompareText.Text = "First: " .. first.Name .. " • $" .. tostring(first.Price) .. " • +" .. tostring(first.ProductionBonus) .. "/sec. Choose another facility."
+    else
+        local a, b = compareSelection[1], compareSelection[2]
+        local payA = a.ProductionBonus > 0 and math.ceil(a.Price / a.ProductionBonus) or 0
+        local payB = b.ProductionBonus > 0 and math.ceil(b.Price / b.ProductionBonus) or 0
+        shopCompareText.Text = a.Name .. ": $" .. a.Price .. ", +" .. a.ProductionBonus .. "/sec, ~" .. payA .. " sec.  |  " .. b.Name .. ": $" .. b.Price .. ", +" .. b.ProductionBonus .. "/sec, ~" .. payB .. " sec."
+    end
+end
 local function refreshShopFilters()
     local query = string.lower(shopSearch.Text)
     local cashAmount = 0
@@ -653,7 +674,25 @@ for index, item in ipairs(Config.ShopItems) do
     requirement.Size = UDim2.new(1, -22, 0, 18)
     local buy = button(card, "REVIEW  •  $" .. tostring(item.Price), COLORS.Blue, 30)
     buy.Position = UDim2.new(0, 11, 1, -38)
-    buy.Size = UDim2.new(1, -22, 0, 30)
+    buy.Size = UDim2.new(0.57, -15, 0, 30)
+    local compareButton = button(card, "COMPARE", COLORS.Surface3, 30)
+    compareButton.Position = UDim2.new(0.59, 0, 1, -38)
+    compareButton.Size = UDim2.new(0.41, -11, 0, 30)
+    compareButton.Activated:Connect(function()
+        local alreadySelected = false
+        for i, selected in ipairs(compareSelection) do
+            if selected.Id == item.Id then
+                table.remove(compareSelection, i)
+                alreadySelected = true
+                break
+            end
+        end
+        if not alreadySelected then
+            if #compareSelection >= 2 then table.remove(compareSelection, 1) end
+            table.insert(compareSelection, item)
+        end
+        updateShopComparison()
+    end)
     table.insert(shopCards, {Item = item, Card = card, Buy = buy})
     buy.Activated:Connect(function()
         selectedItem = item
@@ -886,6 +925,9 @@ local function updateStats()
     researchTraining.Text = training and ((typeof(trainingPause) == "string" and trainingPause ~= "") and trainingPause or ("TRAINING • " .. tostring(attributeNumber("AITrainingProgress", 0)) .. "%")) or "STANDBY"
     researchModules.Text = tostring(compute)
     workersCount.Text = tostring(workers) .. " / " .. tostring(Config.MaxWorkers)
+    workerImpactText.Text = "Research +" .. tostring(attributeNumber("ResearcherEfficiency", 0))
+        .. " • Engineering +" .. tostring(attributeNumber("EngineerEfficiency", 0))
+        .. " • Maintenance +" .. tostring(attributeNumber("TechnicianEfficiency", 0))
     local roleCounts = {}
     for _, role in ipairs(Config.WorkerRoles) do roleCounts[role] = 0 end
     for workerIndex = 1, workers do
@@ -981,7 +1023,7 @@ local attributeKeys = {
     "Cable_CPU_POWER", "Cable_GPU_POWER", "Cable_DATA_LINK", "Cable_COOLING_LINK", "CableLinks",
     "DataCenterUnlocked", "DataCenterServerRacksOnline", "DataCenterGPUClustersOnline",
     "DataCenterStorageUsedTB", "DataCenterComputeLoad", "DataCenterThroughputTFLOPS", "AITrainingProgress",
-    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "ActiveContract", "ContractProgress", "AITrainingProgress",
+    "ModelName", "ModelQuality", "DatasetSize", "DatasetQuality", "ServerHealth", "HardwarePerformance", "ResearcherEfficiency", "EngineerEfficiency", "TechnicianEfficiency", "ActiveContract", "ContractProgress", "AITrainingProgress",
 }
 for _, key in ipairs(attributeKeys) do
     player:GetAttributeChangedSignal(key):Connect(updateStats)
@@ -1319,7 +1361,10 @@ local function addTrainingHistory(message: string)
 end
 player:GetAttributeChangedSignal("AIGeneration"):Connect(function()
     local current = attributeNumber("AIGeneration", 1)
-    if current > lastHistoryGeneration then addTrainingHistory("Advanced to Generation " .. tostring(current)) end
+    if current > lastHistoryGeneration then
+        addTrainingHistory("Advanced to Generation " .. tostring(current))
+        notify("Generation " .. tostring(current) .. " unlocked! Your AI has evolved.", true)
+    end
     lastHistoryGeneration = current
     refreshFacilityAssistant()
 end)
@@ -1341,5 +1386,6 @@ if cashObject and cashObject:IsA("IntValue") then
 end
 task.defer(refreshFacilityAssistant)
 task.defer(refreshShopFilters)
+task.defer(updateShopComparison)
 
 print("Train Your Own AI UX Version 8.0 loaded.")
