@@ -1,6 +1,15 @@
-# Build an AI: Ultimate
+# Build an AI: Ultimate — Version 2.0
 
 A Roblox AI research, manufacturing and data-center simulator built with Luau.
+
+## Version 2.0 foundation
+- Server-side DataStore persistence using the `BuildAnAIUltimate_PlayerData_v2` store.
+- Validated save schema with bounded numeric values and a 60-second autosave loop.
+- Saves cash, research, workers, AI generation, supplies, infrastructure flags and purchased facility IDs.
+- Rebuilds worker display models and purchased facility structures when a player rejoins.
+- Load/save failures are protected with `pcall` and logged for diagnosis.
+- Redesigned plot environment with illuminated floor grid, campus entry apron, structural ribs, entrance signage and lighting.
+- DataStore access must be enabled in Studio for testing; published experience permissions and runtime testing are still required.
 
 ## Main progression
 1. Begin in a small manual AI laboratory.
@@ -78,4 +87,4 @@ These are fictional game tiers and progression labels.
 Sync this repository with Rojo or create matching Script, LocalScript and ModuleScript instances in a compatible Roblox editor. The src/shared folder maps to ReplicatedStorage.Shared; src/server/Services maps to ServerScriptService.Services.
 
 ## Testing and future work
-The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. DataStore persistence, physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, vendor catalog variety and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
+The code is committed but has not yet been synced into Modern Studio or tested in Roblox runtime. Physical delivery vehicles, detailed cable routing, animated worker NPC routines, machine animations, additional power/cooling simulation and full multiplayer QA remain future tasks. The current cable system creates a visible beam after the player uses a cable spool; it is a first infrastructure milestone, not a freeform cable-placement simulator.
