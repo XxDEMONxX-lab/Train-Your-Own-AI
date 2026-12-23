@@ -46,7 +46,8 @@ function UpgradeService.BindPlayer(player: Player, plot)
 
         local workers = player:GetAttribute("WorkerCount") or 0
         local generation = player:GetAttribute("AIGeneration") or 1
-        local baseProduction = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+        local shopBonus = player:GetAttribute("ShopProductionBonus") or 0
+        local baseProduction = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus + shopBonus
         local multiplier = (1 + (generation - 1) * Config.GenerationProductionBonus) * (player:GetAttribute("DataCenterUnlocked") and Config.DataCenterProductionMultiplier or 1)
         player:SetAttribute("Production", math.floor(baseProduction * multiplier))
         refreshPrompt()
