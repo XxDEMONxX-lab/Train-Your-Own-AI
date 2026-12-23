@@ -8,7 +8,8 @@ local function refreshProduction(player: Player)
     local level = player:GetAttribute("UpgradeLevel") or 0
     local workers = player:GetAttribute("WorkerCount") or 0
     local generation = player:GetAttribute("AIGeneration") or 1
-    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus
+    local shopBonus = player:GetAttribute("ShopProductionBonus") or 0
+    local base = Config.StartingProduction + level * Config.UpgradeBonus + workers * Config.WorkerProductionBonus + shopBonus
     local multiplier = 1 + (generation - 1) * Config.GenerationProductionBonus
     local finalMultiplier = player:GetAttribute("DataCenterUnlocked") == true and Config.DataCenterProductionMultiplier or 1
     player:SetAttribute("Production", math.floor(base * multiplier * finalMultiplier))
@@ -89,7 +90,7 @@ function InfrastructureService.BindPlayer(player: Player, plot)
             end
         end
     end
-    for _, attribute in ipairs({"AIGeneration","UpgradeLevel","WorkerCount","DataCenterUnlocked"}) do
+    for _, attribute in ipairs({"AIGeneration","UpgradeLevel","WorkerCount","DataCenterUnlocked","ShopProductionBonus"}) do
         player:GetAttributeChangedSignal(attribute):Connect(update)
     end
     update()
