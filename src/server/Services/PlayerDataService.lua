@@ -31,7 +31,9 @@ local function normalize(raw: any)
     result.CoolingUnits = boundedInteger(raw.CoolingUnits, 0, 0, 100000)
     result.CablesConnected = raw.CablesConnected == true
     result.CoolingOnline = raw.CoolingOnline == true
+    -- The final facility is valid only when both progression gates are complete.
     result.DataCenterUnlocked = raw.DataCenterUnlocked == true
+        and result.AIGeneration == 10 and result.UpgradeLevel >= 10
     if typeof(raw.ShopPurchased) == "table" then
         local seen = {}
         for _, id in ipairs(raw.ShopPurchased) do
