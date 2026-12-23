@@ -209,7 +209,10 @@ function Expansion.BindPlayer(player: Player, plot)
         if player:GetAttribute("AIGeneration")<2 then return end
         lastTest[player]=os.clock()
         local generation=player:GetAttribute("AIGeneration") or 1
-        local score=math.clamp(generation*100+math.random(0,100),0,1000)
+        local quality=player:GetAttribute("ModelQuality") or 0
+        local hardware=player:GetAttribute("HardwarePerformance") or 0
+        local dataset=player:GetAttribute("DatasetQuality") or 50
+        local score=math.clamp(generation*65+quality*3+hardware*1.5+dataset*0.5+math.random(0,35),0,1000)
         local grade=score>=900 and "S" or score>=750 and "A" or score>=600 and "B" or score>=450 and "C" or "D"
         player:SetAttribute("LastModelScore",score); player:SetAttribute("LastModelGrade",grade)
         local best=player:GetAttribute("BestModelScore") or 0
