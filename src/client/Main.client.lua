@@ -9,6 +9,7 @@ local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local remotes = ReplicatedStorage:WaitForChild("AIUltimateRemotes")
 local shopRemote = remotes:WaitForChild("ShopPurchase") :: RemoteEvent
+local redeemRemote = remotes:WaitForChild("RedeemCode") :: RemoteEvent
 
 local COLORS = {
     Background = Color3.fromRGB(7, 13, 25),
@@ -255,12 +256,66 @@ workersHintText.Position = UDim2.fromOffset(11, 31)
 workersHintText.Size = UDim2.new(1, -22, 0, 62)
 
 -- Shop page catalogue, purchase confirmation stays client-side only; server remains authoritative.
+local notify: (string, boolean?) -> ()
 local shopIntro = makeCard(shopPage, 55)
+shopIntro.LayoutOrder = 1
 local shopIntroText = text(shopIntro, "Expand your campus with production-boosting facilities.", 11, COLORS.Muted, false)
 shopIntroText.Position = UDim2.fromOffset(11, 10)
 shopIntroText.Size = UDim2.new(1, -22, 0, 35)
 
+-- Redeem codes panel
+local redeemCard = makeCard(shopPage, 142)
+redeemCard.Name = "RedeemCodes"
+redeemCard.LayoutOrder = 2
+local redeemTitle = text(redeemCard, "REDEEM A CODE", 12, COLORS.Cyan, true)
+redeemTitle.Position = UDim2.fromOffset(11, 9)
+redeemTitle.Size = UDim2.new(1, -22, 0, 18)
+local redeemDescription = text(redeemCard, "Enter a code to claim a one-time reward.", 10, COLORS.Muted, false)
+redeemDescription.Position = UDim2.fromOffset(11, 29)
+redeemDescription.Size = UDim2.new(1, -22, 0, 17)
+local redeemInput = Instance.new("TextBox")
+redeemInput.Name = "RedeemCodeInput"
+redeemInput.Position = UDim2.fromOffset(11, 53)
+redeemInput.Size = UDim2.new(1, -22, 0, 36)
+redeemInput.BackgroundColor3 = COLORS.Surface3
+redeemInput.BorderSizePixel = 0
+redeemInput.PlaceholderText = "ENTER CODE"
+redeemInput.PlaceholderColor3 = COLORS.Muted
+redeemInput.Text = ""
+redeemInput.ClearTextOnFocus = false
+redeemInput.TextColor3 = COLORS.White
+redeemInput.TextSize = 13
+redeemInput.Font = Enum.Font.GothamBold
+redeemInput.TextXAlignment = Enum.TextXAlignment.Center
+redeemInput.MaxLength = 32
+redeemInput.Parent = redeemCard
+round(redeemInput, 9)
+local redeemButton = button(redeemCard, "REDEEM CODE", COLORS.Purple, 34)
+redeemButton.Position = UDim2.fromOffset(11, 98)
+redeemButton.Size = UDim2.new(1, -22, 0, 34)
+local redeemPending = false
+local function submitRedeemCode()
+    if redeemPending then return end
+    local code = string.upper(string.gsub(redeemInput.Text, "%s+", ""))
+    if code == "" then
+        notify("Enter a redeem code first.", false)
+        return
+    end
+    redeemPending = true
+    redeemButton.Text = "CHECKING..."
+    redeemRemote:FireServer(code)
+    task.delay(1.5, function()
+        redeemPending = false
+        if redeemButton.Parent then redeemButton.Text = "REDEEM CODE" end
+    end)
+end
+redeemButton.Activated:Connect(submitRedeemCode)
+redeemInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then submitRedeemCode() end
+end)
+
 local shopStatus = makeCard(shopPage, 48)
+shopStatus.LayoutOrder = 3
 local shopStatusText = text(shopStatus, "Select a facility to review its requirements.", 11, COLORS.Muted, false)
 shopStatusText.Position = UDim2.fromOffset(11, 7)
 shopStatusText.Size = UDim2.new(1, -22, 0, 34)
@@ -368,7 +423,7 @@ toast.Parent = gui
 round(toast, 10)
 outline(toast, COLORS.Cyan, 0.5)
 local toastToken = 0
-local function notify(message: string, success: boolean?)
+notify = function(message: string, success: boolean?)
     toastToken += 1
     local token = toastToken
     toast.Text = message
@@ -392,6 +447,13 @@ shopRemote.OnClientEvent:Connect(function(kind, message)
     if kind == "Result" and typeof(message) == "string" then
         shopStatusText.Text = message
         notify(message, not string.find(string.lower(message), "not") and not string.find(string.lower(message), "failed"))
+    end
+end)
+
+redeemRemote.OnClientEvent:Connect(function(kind, message, success)
+    if kind == "Result" and typeof(message) == "string" then
+        notify(message, success == true)
+        if success == true then redeemInput.Text = "" end
     end
 end)
 
