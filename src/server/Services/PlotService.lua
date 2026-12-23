@@ -104,6 +104,44 @@ local function createPlot(index: number)
         makePart(model, "CyanFloorStrip", Vector3.new(68, 0.2, 0.4), origin + Vector3.new(0, 1.12, z), Config.Colors.Cyan, Enum.Material.Neon)
     end
 
+    -- Five physically modeled facility tiers. Only the player's current tier is visible.
+    local stageBuildings = {}
+    local stageFolder = Instance.new("Folder")
+    stageFolder.Name = "StageBuildings"
+    stageFolder.Parent = model
+    local stageSpecs = {
+        {Name="Stage1_Garage", Label="STARTUP GARAGE", Color=Color3.fromRGB(48,65,78), Width=30, Height=11, Depth=24, X=-20, Z=-25},
+        {Name="Stage2_AI_Office", Label="AI OFFICE", Color=Color3.fromRGB(25,88,115), Width=34, Height=17, Depth=26, X=18, Z=-24},
+        {Name="Stage3_Research_Lab", Label="RESEARCH LAB", Color=Color3.fromRGB(48,48,112), Width=36, Height=22, Depth=28, X=-18, Z=24},
+        {Name="Stage4_Network_Campus", Label="NETWORK CAMPUS", Color=Color3.fromRGB(35,75,112), Width=42, Height=26, Depth=30, X=18, Z=23},
+        {Name="Stage5_Ultimate_Data_Center", Label="ULTIMATE DATA CENTER", Color=Color3.fromRGB(65,43,112), Width=46, Height=30, Depth=32, X=0, Z=-3},
+    }
+    for stageIndex, spec in ipairs(stageSpecs) do
+        local stageModel = Instance.new("Model")
+        stageModel.Name = spec.Name
+        stageModel.Parent = stageFolder
+        local center = origin + Vector3.new(spec.X, 1 + spec.Height / 2, spec.Z)
+        local shell = makePart(stageModel, "MainBuilding", Vector3.new(spec.Width, spec.Height, spec.Depth), center, spec.Color, Enum.Material.Metal)
+        shell.Transparency = 1
+        shell:SetAttribute("Stage", stageIndex)
+        local roof = makePart(stageModel, "Roof", Vector3.new(spec.Width + 2, 1, spec.Depth + 2), center + Vector3.new(0, spec.Height / 2 + 0.5, 0), Color3.fromRGB(15,25,45), Enum.Material.Metal)
+        roof.Transparency = 1
+        for side = -1, 1, 2 do
+            local glass = makePart(stageModel, "GlazedFacade", Vector3.new(spec.Width - 4, spec.Height - 3, 0.35), center + Vector3.new(0, 0, side * (spec.Depth / 2 + 0.2)), Config.Colors.Cyan, Enum.Material.Glass)
+            glass.Transparency = 1
+        end
+        for floor = 1, math.max(2, math.floor(spec.Height / 5)) do
+            local strip = makePart(stageModel, "FloorLight", Vector3.new(spec.Width - 3, 0.22, 0.35), center + Vector3.new(0, -spec.Height / 2 + floor * 4, -spec.Depth / 2 - 0.42), Config.Colors.Cyan, Enum.Material.Neon)
+            strip.Transparency = 1
+        end
+        local signPart = makePart(stageModel, "BuildingSign", Vector3.new(math.min(spec.Width - 4, 26), 2, 0.5), center + Vector3.new(0, spec.Height / 2 - 2, -spec.Depth / 2 - 0.5), Config.Colors.Blue, Enum.Material.Neon)
+        signPart.Transparency = 1
+        addLabel(signPart, spec.Label)
+        stageModel:SetAttribute("Stage", stageIndex)
+        stageModel:SetAttribute("Visible", false)
+        stageBuildings[stageIndex] = stageModel
+    end
+
     -- Main AI fabrication machine.
     makePart(model, "GeneratorBase", Vector3.new(16, 1.2, 16), origin + Vector3.new(-17, 2.6, -8), Color3.fromRGB(20, 43, 68), Enum.Material.Metal)
     local generator = makePart(model, "AIGenerator", Vector3.new(7, 9, 7), origin + Vector3.new(-17, 7.7, -8), Config.Colors.Blue, Enum.Material.Neon)
@@ -207,7 +245,7 @@ local function createPlot(index: number)
         WorkerPrompt = workerPrompt, DataCenter = dataCenter,
         SupplyPrompt = supplyPrompt, CablePrompt = cablePrompt, CableBeam = cableBeam,
         CoolingPrompt = coolingPrompt, TrainingPrompt = trainingPrompt,
-        RouterUnits = routerUnits,
+        RouterUnits = routerUnits, StageBuildings = stageBuildings,
     }
 end
 
