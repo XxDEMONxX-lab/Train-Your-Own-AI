@@ -5,6 +5,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local DataStore = DataStoreService:GetDataStore("BuildAnAIUltimate_PlayerData_v2")
 local DataService = {}
 local cache: {[Player]: any} = {}
+local loadSucceeded: {[Player]: boolean} = {}
 local saving: {[Player]: boolean} = {}
 local started = false
 
@@ -49,8 +50,10 @@ function DataService.LoadPlayer(player: Player)
     if not ok then
         warn("[PlayerData] Load failed for " .. player.Name .. ": " .. tostring(raw))
         cache[player] = table.clone(DEFAULT)
+        loadSucceeded[player] = false
     else
         cache[player] = normalize(raw)
+        loadSucceeded[player] = true
     end
     return table.clone(cache[player])
 end
@@ -63,7 +66,7 @@ function DataService.SetOwnedShopItems(player: Player, ids: {string})
     if data then data.ShopPurchased = table.clone(ids) end
 end
 function DataService.SavePlayer(player: Player): boolean
-    if not player.Parent or saving[player] then return false end
+    if not player.Parent or saving[player] or loadSucceeded[player] ~= true then return false end
     local data = cache[player]
     if not data then return false end
     saving[player] = true
@@ -99,6 +102,7 @@ end
 function DataService.ReleasePlayer(player: Player)
     DataService.SavePlayer(player)
     cache[player] = nil
+    loadSucceeded[player] = nil
     saving[player] = nil
 end
 function DataService.Start()
