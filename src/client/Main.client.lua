@@ -1177,6 +1177,12 @@ local originalSelectPage = selectPage
 selectPage = function(item: any)
     originalSelectPage(item)
     item.Page.CanvasPosition = Vector2.new(0, 0)
+    for index, navItem in ipairs(navItems) do
+        if navItem == item then
+            revealActiveNavigation(index)
+            break
+        end
+    end
 end
 
 print("Train Your Own AI UI Version 7.0 loaded.")
