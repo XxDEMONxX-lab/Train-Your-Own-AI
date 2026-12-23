@@ -1,4 +1,4 @@
-# Build an AI: Ultimate — Version 2.0
+# Build an AI: Ultimate — UI Version 3.0
 
 A Roblox AI research, manufacturing and data-center simulator built with Luau.
 
@@ -9,7 +9,11 @@ A Roblox AI research, manufacturing and data-center simulator built with Luau.
 - Rebuilds worker display models and purchased facility structures when a player rejoins.
 - Load/save failures are protected with `pcall` and logged for diagnosis.
 - Redesigned plot environment with illuminated floor grid, campus entry apron, structural ribs, entrance signage and lighting.
-- Responsive mobile HUD with live network-stage, router-count and total-port telemetry.
+- UI Version 3.0: mobile-first management dashboard with Home, Build, Research, Workers and Shop navigation.
+- Compact live status strip for cash and effective production per second.
+- Dedicated power, thermal, cable, cooling, AI training, workforce and network telemetry panels.
+- Facility shop with requirement review and purchase confirmation; all purchases remain server-validated.
+- Toast notifications, responsive scaling and animated button feedback.
 - Facility shop refactored to a single server remote listener instead of one listener per player.
 - DataStore access must be enabled in Studio for testing; published experience permissions and runtime testing are still required.
 
@@ -86,7 +90,7 @@ These are fictional game tiers and progression labels.
 - Ten-stage AI training progression and generation-based production bonuses.
 - Supply ordering, inventory attributes, physical cable connection and cooling activation.
 - Final data-center unlock gated behind both maximum research and Gen 10.
-- Mobile HUD showing cash, production, generation, workers, supplies, infrastructure and facility status.
+- UI Version 3.0 management interface showing cash, production, generation, workers, supplies, infrastructure and facility status.
 - Rojo-compatible project mapping.
 
 ## Project layout
