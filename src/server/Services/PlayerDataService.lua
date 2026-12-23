@@ -17,8 +17,6 @@ local DEFAULT = {
     HardwareParts = 0, PatchCables = 0,
     Hardware_CPU = false, Hardware_RAM = false, Hardware_GPU = false, Hardware_PSU = false, Hardware_FAN = false,
     Cable_CPU_POWER = false, Cable_GPU_POWER = false, Cable_DATA_LINK = false, Cable_COOLING_LINK = false,
-    BestModelScore = 0, LastModelScore = 0, LastModelGrade = "", DesertLandOwned = false, ArchitectHired = false,
-    ConstructionCrewHired = false, DesertDataCenterBuilt = false,
 }
 local function boundedInteger(value: any, fallback: number, minimum: number, maximum: number): number
     if typeof(value) ~= "number" or value ~= value or value % 1 ~= 0 then return fallback end
@@ -39,12 +37,6 @@ local function normalize(raw: any)
     result.BestModelScore = boundedInteger(raw.BestModelScore, 0, 0, 1000)
     result.LastModelScore = boundedInteger(raw.LastModelScore, 0, 0, 1000)
     result.LastModelGrade = (raw.LastModelGrade == "D" or raw.LastModelGrade == "C" or raw.LastModelGrade == "B" or raw.LastModelGrade == "A" or raw.LastModelGrade == "S") and raw.LastModelGrade or ""
-    for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Hardware_FAN","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK","DesertLandOwned","ArchitectHired","ConstructionCrewHired","DesertDataCenterBuilt"}) do
-        result[key] = raw[key] == true
-    end
-    if not result.DesertLandOwned then result.ArchitectHired=false; result.ConstructionCrewHired=false; result.DesertDataCenterBuilt=false end
-    if not result.ArchitectHired then result.ConstructionCrewHired=false; result.DesertDataCenterBuilt=false end
-    if not result.ConstructionCrewHired then result.DesertDataCenterBuilt=false end
     result.ComputeModules = boundedInteger(raw.ComputeModules, 0, 0, 100000)
     result.CableSpools = boundedInteger(raw.CableSpools, 0, 0, 100000)
     result.CoolingUnits = boundedInteger(raw.CoolingUnits, 0, 0, 100000)
@@ -138,10 +130,6 @@ function DataService.SavePlayer(player: Player): boolean
         Cable_GPU_POWER = player:GetAttribute("Cable_GPU_POWER") == true,
         Cable_DATA_LINK = player:GetAttribute("Cable_DATA_LINK") == true,
         Cable_COOLING_LINK = player:GetAttribute("Cable_COOLING_LINK") == true,
-        DesertLandOwned = player:GetAttribute("DesertLandOwned") == true,
-        ArchitectHired = player:GetAttribute("ArchitectHired") == true,
-        ConstructionCrewHired = player:GetAttribute("ConstructionCrewHired") == true,
-        DesertDataCenterBuilt = player:GetAttribute("DesertDataCenterBuilt") == true,
         ComputeModules = player:GetAttribute("ComputeModules") or data.ComputeModules,
         CableSpools = player:GetAttribute("CableSpools") or data.CableSpools,
         CoolingUnits = player:GetAttribute("CoolingUnits") or data.CoolingUnits,
