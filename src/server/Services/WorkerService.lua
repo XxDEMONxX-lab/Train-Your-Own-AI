@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local AntiCheatService = require(script.Parent.Parent:WaitForChild("AntiCheat"):WaitForChild("AntiCheatService"))
 
 local WorkerService = {}
 
@@ -77,7 +78,7 @@ function WorkerService.BindPlayer(player: Player, plot)
     refreshPrompt()
 
     prompt.Triggered:Connect(function(triggeringPlayer)
-        if triggeringPlayer ~= player then return end
+        if triggeringPlayer ~= player or not AntiCheatService.ValidatePrompt(player, prompt, "HireWorker", 0.5) then return end
         local count = player:GetAttribute("WorkerCount") or 0
         if count >= Config.MaxWorkers then return end
         local cash = EconomyService.GetCash(player)
