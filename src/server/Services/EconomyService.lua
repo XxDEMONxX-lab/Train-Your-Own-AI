@@ -24,7 +24,8 @@ function EconomyService.SetupPlayer(player: Player, savedData)
     player:SetAttribute("WorkerCount", workers)
     player:SetAttribute("AIGeneration", generation)
     player:SetAttribute("PowerLevel", powerLevel)
-    for _, key in ipairs({"HardwareParts","PatchCables","BestModelScore"}) do player:SetAttribute(key, savedData and savedData[key] or 0) end
+    for _, key in ipairs({"HardwareParts","PatchCables","BestModelScore","LastModelScore"}) do player:SetAttribute(key, savedData and savedData[key] or 0) end
+    player:SetAttribute("LastModelGrade", savedData and savedData.LastModelGrade or "")
     for _, key in ipairs({"Hardware_CPU","Hardware_RAM","Hardware_GPU","Hardware_PSU","Cable_CPU_POWER","Cable_GPU_POWER","Cable_DATA_LINK","Cable_COOLING_LINK","DesertLandOwned","ArchitectHired","ConstructionCrewHired","DesertDataCenterBuilt"}) do player:SetAttribute(key, savedData and savedData[key] == true or false) end
     player:SetAttribute("PowerEfficiency", 1)
     player:SetAttribute("Heat", Config.BaseHeat)
