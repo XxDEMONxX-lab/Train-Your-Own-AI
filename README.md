@@ -155,3 +155,17 @@ The code is committed but has not yet been synced into Modern Studio or tested i
 - Reopening a management page returns its scroll position to the top for predictable navigation.
 - Existing purchase confirmation and server-authoritative validation remain in place.
 - Guidance is informational only: it does not award currency, items, upgrades or progression.
+
+
+## UX Version 8.0
+
+- Facility Assistant prioritizes actionable blockers using server-owned power, thermal, training, server-health, inventory and progression state.
+- Shop search and rotating filters for all items, currently affordable items, and generation/stage-unlocked facilities.
+- Facility cards display production gain and a simple estimated payback period (purchase price divided by added production per second); this is a comparison aid, not a guarantee of actual profit or time-to-break-even.
+- Compare mode lets players select two facilities and review their costs, production gains and estimated payback side by side.
+- Research page records generation advancements and benchmark score changes during the current client session only. This history is not persistent across rejoins.
+- Worker management displays the assigned role distribution for Engineer, Researcher, Technician, Security and Manager roles.
+- Data Center operations alerts surface critical server-health, overheating, breaker and paused-training conditions.
+- Generation advancement triggers a milestone notification.
+- All UX 8.0 features are informational and navigation-focused. Purchases, training, currency, worker hiring and progression remain server-authoritative.
+- Roblox Studio runtime, mobile-device interaction and Luau runtime testing are still required after Rojo sync.
