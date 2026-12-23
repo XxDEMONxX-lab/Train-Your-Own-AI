@@ -131,6 +131,22 @@ local function buildFacility(plot)
     local screen = makePart(model, "TrainingMonitorWall", Vector3.new(15, 7, 0.6),
         center + Vector3.new(-5, 8, 20), Color3.fromRGB(10, 35, 60), Enum.Material.Neon)
     addLabel(screen, "GPU CLUSTER • MODEL TRAINING • STORAGE")
+    local monitor = Instance.new("SurfaceGui")
+    monitor.Name = "DataCenterMonitor"
+    monitor.Face = Enum.NormalId.Back
+    monitor.CanvasSize = Vector2.new(900, 420)
+    monitor.Parent = screen
+    local monitorText = Instance.new("TextLabel")
+    monitorText.Name = "LiveTelemetry"
+    monitorText.Size = UDim2.fromScale(1, 1)
+    monitorText.BackgroundColor3 = Color3.fromRGB(5, 18, 32)
+    monitorText.BackgroundTransparency = 0.08
+    monitorText.TextColor3 = Config.Colors.Cyan
+    monitorText.TextSize = 30
+    monitorText.Font = Enum.Font.GothamBold
+    monitorText.TextWrapped = true
+    monitorText.Text = "ULTIMATE AI COMPUTE\nSYSTEM INITIALIZING"
+    monitorText.Parent = monitor
     local screenLight = Instance.new("PointLight")
     screenLight.Color = cyan
     screenLight.Range = 18
@@ -142,7 +158,7 @@ local function buildFacility(plot)
         center + Vector3.new(0, 31, -21), Config.Colors.Purple, Enum.Material.Neon)
     addLabel(sign, "ULTIMATE AI DATA CENTER")
     setFacilityVisible(model, false)
-    return model
+    return model, monitorText
 end
 
 local function updateTelemetry(player: Player)
@@ -165,11 +181,17 @@ end
 function DataCenterService.BindPlayer(player: Player, plot)
     if bound[player] then return end
     bound[player] = true
-    local facility = buildFacility(plot)
+    local facility, monitorText = buildFacility(plot)
     local function refresh()
         local unlocked = player:GetAttribute("DataCenterUnlocked") == true
         setFacilityVisible(facility, unlocked)
         updateTelemetry(player)
+        local generation = player:GetAttribute("AIGeneration") or 1
+        local training = player:GetAttribute("AITraining") == true
+        local progress = player:GetAttribute("AITrainingProgress") or 0
+        local load = player:GetAttribute("DataCenterComputeLoad") or 0
+        local throughput = player:GetAttribute("DataCenterThroughputTFLOPS") or 0
+        monitorText.Text = unlocked and string.format("ULTIMATE AI DATA CENTER\nGENERATION %d / 10\nGPU CLUSTERS: %d\nCOMPUTE LOAD: %d%%\nTHROUGHPUT: %d TFLOPS\n%s", generation, Config.DataCenterGPUClusters, load, throughput, training and ("AI MODEL TRAINING: " .. tostring(progress) .. "%") or "TRAINING SYSTEM: STANDBY") or "ULTIMATE AI DATA CENTER\nLOCKED • REQUIRES GEN 10 + RESEARCH 10"
     end
     for _, attribute in ipairs({"DataCenterUnlocked", "AIGeneration", "AITraining", "AITrainingProgress"}) do
         player:GetAttributeChangedSignal(attribute):Connect(refresh)
