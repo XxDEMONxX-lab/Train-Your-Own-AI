@@ -76,6 +76,10 @@ function WorkerService.BindPlayer(player: Player, plot)
         end
     end
     refreshPrompt()
+    -- Rebuild worker display models from the saved authoritative worker count.
+    for workerIndex = 1, math.min(player:GetAttribute("WorkerCount") or 0, Config.MaxWorkers) do
+        createWorkerVisual(plot, workerIndex)
+    end
 
     prompt.Triggered:Connect(function(triggeringPlayer)
         if triggeringPlayer ~= player or not AntiCheatService.ValidatePrompt(player, prompt, "HireWorker", 0.5) then return end
