@@ -21,6 +21,7 @@ local function boundedInteger(value: any, fallback: number, minimum: number, max
 end
 local function normalize(raw: any)
     local result = table.clone(DEFAULT)
+    result.ShopPurchased = {}
     if typeof(raw) ~= "table" then return result end
     result.Cash = boundedInteger(raw.Cash, DEFAULT.Cash, 0, 2000000000)
     result.UpgradeLevel = boundedInteger(raw.UpgradeLevel, 0, 0, 10)
